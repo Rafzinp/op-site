@@ -1,6 +1,6 @@
 /* Mild shared motion: scroll fades + hover text-swap. No libraries. */
 (function(){
-  document.querySelectorAll('.yk-hd nav a,.yk-top a,.yk-fg li a,.btn,.yk-btn').forEach(function(e){
+  document.querySelectorAll('.oh-nav a,.yk-fg li a,.btn,.yk-btn').forEach(function(e){
     if(e.children.length||!e.textContent.trim())return;
     var t=e.textContent.trim().replace(/"/g,'&quot;');
     if(!e.hasAttribute('aria-label'))e.setAttribute('aria-label',e.textContent.trim()); /* name once; the swap layer is visual only */
@@ -8,7 +8,7 @@
   });
   /* index.html runs its own .rv reveal system: do not stack a second one on top */
   if(document.documentElement.dataset.ownReveal)return;
-  var SKIP='.rq,[class^="rq"],[class*=" rq"],.rq-scrim,.yk-top,.yk-hd,.yk-footer,.yk-wa,.top,header,footer,.wa';
+  var SKIP='.rq,[class^="rq"],[class*=" rq"],.rq-scrim,.oh,.oh-note,.oh-panel,.oh-scrim,.yk-footer,.yk-wa,.top,header,footer,.wa';
   var all=[];
   /* print: never leave hidden blocks blank */
   addEventListener('beforeprint',function(){all.forEach(function(e){e.classList.add('min')})});

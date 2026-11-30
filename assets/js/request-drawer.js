@@ -119,6 +119,8 @@
   var isOpen = function () { return box.classList.contains('on'); };
   function open(from) {
     if (!isOpen()) opener = from || document.activeElement;
+    /* a button inside the (now closed) search panel cannot take focus back */
+    if (opener && opener.closest && opener.closest('.oh-panel')) opener = document.querySelector('[data-oh-search]');
     if (!isOpen()) {
       var w = document.documentElement.clientWidth;
       document.body.style.overflow = 'hidden';

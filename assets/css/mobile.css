@@ -1,0 +1,16 @@
+/* Phone behaviour shared across pages: collapsible footer columns and a
+   WhatsApp button that stays out of the way while reading. Pairs with mobile.js. */
+@media(max-width:640px){
+.fg.m-acc,.yk-fg.m-acc{grid-template-columns:1fr;gap:0}
+.m-acc>.m-col{border-top:1px solid rgba(255,255,255,.14)}
+.m-acc>.m-col h5{margin:0}
+.m-acc>.m-col h5 button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;background:none;border:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left}
+.m-acc>.m-col h5 button::after{content:"+";font-size:18px}
+.m-acc>.m-col h5 button[aria-expanded=true]::after{content:"\2212"}
+.m-acc>.m-col ul{padding-bottom:8px}
+.m-acc>.m-col ul[hidden]{display:none}
+.m-acc>:not(.m-col){padding-bottom:24px}
+.wa,.yk-wa{transition:opacity .25s,transform .25s}
+.wa.m-away:not(:focus-visible),.yk-wa.m-away:not(:focus-visible){opacity:0;transform:translateY(12px);pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){.wa,.yk-wa{transition:none!important}}
