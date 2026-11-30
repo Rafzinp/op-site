@@ -19,12 +19,6 @@ img{display:block;max-width:100%}
 .sec{margin-top:56px}
 h2.l{font-size:26px;font-weight:400;letter-spacing:-.015em;line-height:1.2}
 .row{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.top{background:var(--band);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 82px;font-size:14px;color:var(--muted);gap:16px}
-.top a{display:inline-flex;align-items:center;min-height:44px}.top a.s{color:var(--blue);font-weight:600}.top .r{text-align:right}.top .r a:hover{color:var(--ink)}@media(max-width:1000px){.top{display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px;min-height:44px;font-size:13px}.top>span:first-child,.top .tl{display:none}.top a.s{flex:1;min-width:0;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.top .r{text-align:right;white-space:nowrap}}
-header .in{position:relative;display:flex;align-items:center;justify-content:space-between;height:84px}
-header nav{display:flex;gap:30px;font-size:14px}header nav a{display:inline-flex;align-items:center;min-height:44px}header nav a:hover{color:var(--blue)}
-.ib{width:44px;height:44px;border:1px solid var(--ink);border-radius:10px;display:grid;place-items:center;position:relative;background:none;cursor:pointer;color:var(--ink)}
-.ib i{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--blue);color:#fff;font:600 12px "DM Sans";display:grid;place-items:center;font-style:normal}
 .hero{position:relative;min-height:400px;padding:36px 56px;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:#1f3f7a;color:#fff}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 85%}
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,58,116,.5),rgba(28,58,116,.72));z-index:1}
@@ -88,14 +82,10 @@ footer h2{font-size:30px;font-weight:400;letter-spacing:-.02em}
 .fb div{display:flex;gap:0 22px;flex-wrap:wrap}.fb a{display:inline-flex;align-items:center;min-height:44px}.fb a:hover{color:#fff}
 .wm{font-size:260px;font-weight:500;letter-spacing:-.065em;line-height:.6;color:#1b2b5e;white-space:nowrap;margin:16px 0 0 -8px;-webkit-user-select:none;user-select:none;overflow:hidden}
 .wa{position:fixed;right:24px;bottom:24px;width:48px;height:48px;border-radius:50%;background:#4cc561;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:30}
-@media(max-width:1000px){.pad,.top{padding-left:24px;padding-right:24px}.top{grid-template-columns:1fr}.top .r{text-align:left}header nav{display:none}.hero{padding:28px 24px}.hero h1{font-size:32px}.chips,.wg,.about,.b2,.sol,.faq{grid-template-columns:1fr}.bg,.ng{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:repeat(4,1fr)}.bx{grid-template-columns:1fr}.bx .ct{display:none}.cert{flex-direction:column;align-items:flex-start}.cc{width:100%}.fg{grid-template-columns:1fr 1fr}.fh{flex-direction:column;align-items:flex-start}.wm{font-size:120px}.trust>span{display:none}}
-@media(max-width:560px){header .in{gap:10px}header .in>.row{gap:8px!important}header .in>a img{width:112px;height:auto}.fg{grid-template-columns:1fr}.fb{padding-right:64px}.wa{right:16px;bottom:16px}.cg{grid-template-columns:repeat(3,1fr)}.about .v,.cert .c{grid-template-columns:1fr;flex-direction:column;width:100%}.wm{font-size:80px}}
+@media(max-width:1000px){.pad{padding-left:24px;padding-right:24px}.hero{padding:28px 24px}.hero h1{font-size:32px}.chips,.wg,.about,.b2,.sol,.faq{grid-template-columns:1fr}.bg,.ng{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:repeat(4,1fr)}.bx{grid-template-columns:1fr}.bx .ct{display:none}.cert{flex-direction:column;align-items:flex-start}.cc{width:100%}.fg{grid-template-columns:1fr 1fr}.fh{flex-direction:column;align-items:flex-start}.wm{font-size:120px}.trust>span{display:none}}
+@media(max-width:560px){.fg{grid-template-columns:1fr}.fb{padding-right:64px}.wa{right:16px;bottom:16px}.cg{grid-template-columns:repeat(3,1fr)}.about .v,.cert .c{grid-template-columns:1fr;flex-direction:column;width:100%}.wm{font-size:80px}}
 
-/* mobile menu + focus */
-.yk-mb{display:none;width:44px;height:44px;border:1px solid var(--ink);border-radius:10px;place-items:center;background:none;cursor:pointer;color:var(--ink);padding:0}
-@media(max-width:1000px){.yk-mb{display:grid}
-header.open nav{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;z-index:60;background:#fff;padding:8px 24px 16px;border-bottom:1px solid var(--line);box-shadow:0 14px 28px rgba(16,27,60,.1)}
-header.open nav a{min-height:48px;border-bottom:1px solid var(--line);font-size:16px}header.open nav a:last-child{border-bottom:0}}
+/* focus */
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 footer :focus-visible{outline-color:#fff}
 .wa:focus-visible{outline-color:var(--navy)}
@@ -145,11 +135,11 @@ a:hover>.ts:after,button:hover>.ts:after,.btn:hover .ts:after,a:focus-visible .t
 .b2{gap:24px}
 footer{margin-top:clamp(72px,10vw,120px)}
 </style><link rel="stylesheet" href="assets/css/accordion.css">
-</head><body>
-<div class="top"><span>Free delivery over 50 cartons</span><a class="s" href="request-for-quote.html">Spring deals: up to 40% off selected cartons →</a><span class="r"><span class="tl"><a href="industries.html">Industries</a> · <a href="request-for-quote.html">Bulk deals</a> · <a href="blog.html">Blog</a> · </span><a href="tel:+97470188064">+974 7018 8064</a></span></div>
-<header><div class="pad in"><a href="index.html"><img alt="oslopack" src="assets/img/doop/SdZEj6Yc5k.svg" width="137" height="34"></a>
-<nav id="yk-nav"><a href="products.html">Shop</a><a href="industries.html">Industries</a><a href="request-for-quote.html">Custom printing</a><a href="about.html">Company</a><a href="blog.html">Resources</a><a href="contact.html">Contact us</a></nav>
-<div class="row" style="gap:10px"><a class="ib" href="search.html" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a><a class="ib" href="wishlist.html" aria-label="Wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></a><button class="ib" data-open-request aria-label="Request list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg><i data-request-count>0</i></button><button class="yk-mb" type="button" aria-label="Menu" aria-expanded="false" aria-controls="yk-nav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+<link rel="stylesheet" href="assets/css/header.css"></head><body>
+<div class="oh-note"><span class="oh-note-info">Free delivery over 50 cartons</span><a class="oh-deal" href="request-for-quote.html">Spring deals: up to 40% off selected cartons →</a><span class="oh-note-r"><a class="oh-note-tel" href="tel:+97470188064">+974 7018 8064</a><button type="button" class="oh-x" aria-label="Close announcement"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+<header class="oh"><button type="button" class="oh-tool oh-burger" data-oh-menu aria-label="Open menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button><a class="oh-logo" href="index.html"><img alt="oslopack" src="assets/img/doop/SdZEj6Yc5k.svg" width="150" height="37"></a>
+<nav class="oh-nav" aria-label="Main"><a href="products.html">Shop</a><a href="industries.html">Industries</a><a href="request-for-quote.html">Custom printing</a><a href="about.html">Company</a><a href="blog.html">Resources</a><a href="contact.html">Contact us</a></nav>
+<div class="oh-tools"><a class="oh-tool" href="search.html" data-oh-search aria-label="Search"><span class="oh-lb">Search</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a><a class="oh-tool" href="wishlist.html" aria-label="Wishlist"><span class="oh-lb">Wishlist</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></a><a class="oh-tool oh-acct" href="quotes-history.html" aria-label="My requests"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></a><button type="button" class="oh-tool" data-open-request aria-label="Request list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg><i data-request-count>0</i></button></div></header>
 <div class="pad"><section class="hero"><img alt="Kraft cups, bag and boxes" src="assets/img/doop/nqvEINW3Aa.jpg" fetchpriority="high" decoding="async"><div class="chars" aria-hidden="true"><div class="ch c1"><img loading="lazy" decoding="async" src="assets/img/doop/s42i_1wWn0.webp" alt="" width="200" height="200"></div><div class="ch c2"><img loading="lazy" decoding="async" src="assets/img/doop/YwEEE2h7Sj.webp" alt="" width="200" height="200"></div><div class="ch c3"><img loading="lazy" decoding="async" src="assets/img/doop/At8aE0gtmS.webp" alt="" width="200" height="200"></div></div><span class="mono">Since 2011 · Doha, Qatar</span>
 <h1 aria-label="Packaging that performs. Priced by the carton."><span class="w"><span style="--i:0">Packaging</span></span> <span class="w"><span style="--i:1">that</span></span> <span class="w"><span style="--i:2">performs.</span></span> <span class="w"><span style="--i:3">Priced</span></span> <span class="w"><span style="--i:4">by</span></span> <span class="w"><span style="--i:5">the</span></span> <span class="w"><span style="--i:6">carton.</span></span></h1><p>Cups, boxes and bags for kitchens across Qatar.</p>
 <div class="chips"><a style="--i:0" href="industries/cafes.html"><span>Cafés &amp; Coffee</span><span>→</span></a><a style="--i:1" href="industries/restaurants.html"><span>Takeaway &amp; Restaurants</span><span>→</span></a><a style="--i:2" href="industries/hotels.html"><span>Hotels &amp; Caterers</span><span>→</span></a></div></section>
@@ -176,7 +166,7 @@ footer{margin-top:clamp(72px,10vw,120px)}
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.dataset.ownReveal='1'; /* tells motion.js not to add a second reveal system */
 /* text-swap on links and buttons that hold plain text */
-document.querySelectorAll('header nav a,.btn,.chips a>span:first-child,.fg li a,.top a').forEach(function(e){
+document.querySelectorAll('.oh-nav a,.btn,.chips a>span:first-child,.fg li a').forEach(function(e){
   if(e.children.length||!e.textContent.trim())return;var t=e.textContent.trim().replace(/"/g,'&quot;');
   var host=e.closest('a,button');if(host&&!host.hasAttribute('aria-label'))host.setAttribute('aria-label',e.textContent.trim());
   e.innerHTML='<span class="ts" aria-hidden="true" data-t="'+t+'"><span>'+t+'</span></span>';
@@ -216,7 +206,7 @@ document.querySelectorAll('[data-quick-add]').forEach(function(b){var lb=b.query
 /* fly-to-request: the product image arcs to the cart when an item is confirmed */
 var src=null,last=0,cnt=document.querySelector('[data-request-count]'),prev=cnt?(+cnt.textContent||0):0;
 document.addEventListener('click',function(e){var b=e.target.closest('.np [data-add]');if(b){src=b.closest('.np').querySelector('img');last=Date.now()}},true);
-function fly(im){var cart=document.querySelector('.ib[data-open-request]');if(!cart||!im)return;
+function fly(im){var cart=document.querySelector('.oh-tool[data-open-request]');if(!cart||!im)return;
   var a=im.getBoundingClientRect(),c=cart.getBoundingClientRect(),el=im.cloneNode();
   el.removeAttribute('loading');el.style.cssText='position:fixed;z-index:300;pointer-events:none;margin:0;object-fit:contain;padding:'+getComputedStyle(im).padding+';left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';
   document.body.appendChild(el);
@@ -235,6 +225,6 @@ if(h&&matchMedia('(pointer:fine)').matches){
 })();
 </script>
 <script src="assets/js/site.js" defer></script>
-<script src="assets/js/request-drawer.js" defer></script>
+<script src="assets/js/header.js"></script><script src="assets/js/request-drawer.js" defer></script>
 <script src="assets/js/ui.js" defer></script>
 </body></html>
