@@ -1,6 +1,6 @@
 /* Mild shared motion: scroll fades + hover text-swap. No libraries. */
 (function(){
-  document.querySelectorAll('.yk-hd nav a,.yk-top a,.yk-fg li a,.btn,.yk-btn').forEach(function(e){
+  document.querySelectorAll('.hd-nav a,.yk-fg li a,.btn,.yk-btn').forEach(function(e){
     if(e.children.length||!e.textContent.trim())return;
     var t=e.textContent.trim().replace(/"/g,'&quot;');
     if(!e.hasAttribute('aria-label'))e.setAttribute('aria-label',e.textContent.trim()); /* name once; the swap layer is visual only */
@@ -8,7 +8,7 @@
   });
   /* index.html runs its own .rv reveal system: do not stack a second one on top */
   if(document.documentElement.dataset.ownReveal)return;
-  var SKIP='.rq,[class^="rq"],[class*=" rq"],.rq-scrim,.yk-top,.yk-hd,.yk-footer,.yk-wa,.top,header,footer,.wa';
+  var SKIP='.rq,[class^="rq"],[class*=" rq"],.rq-scrim,.yk-footer,.yk-wa,.hd-top,dialog,header,footer,.wa';
   var all=[];
   /* print: never leave hidden blocks blank */
   addEventListener('beforeprint',function(){all.forEach(function(e){e.classList.add('min')})});
@@ -16,7 +16,7 @@
   var io=new IntersectionObserver(function(en){
     en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('min');io.unobserve(x.target)}});
   },{rootMargin:'0px 0px -6% 0px',threshold:0});
-  var sel='body>*:not(script):not(svg):not(style):not(main),body>main>*:not(script):not(style),.pad>[style*="grid-template-columns"]>*';
+  var sel='body>*:not(script):not(svg):not(style):not(main),body>main>*:not(script):not(style),.pad>.g>*';
   var vh=innerHeight||document.documentElement.clientHeight;
   /* anchor target (and its wrappers) must never start hidden */
   var hashEl=null;
