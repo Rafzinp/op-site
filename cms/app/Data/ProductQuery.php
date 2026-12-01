@@ -40,8 +40,8 @@ final class ProductQuery
     /** Address-bar parameters for this query, without defaults. */
     public function params(array $over = []): array
     {
-        $params = $over + ['q' => $this->q, 'category' => $this->category, 'material' => $this->materials, 'type' => $this->types,
-            'sort' => $this->sort === 'latest' ? null : $this->sort, 'page' => $this->page > 1 ? $this->page : null];
+        $params = array_replace(['q' => $this->q, 'category' => $this->category, 'material' => $this->materials, 'type' => $this->types,
+            'sort' => $this->sort === 'latest' ? null : $this->sort, 'page' => $this->page > 1 ? $this->page : null], $over);
         return array_filter($params, static fn ($v) => $v !== null && $v !== '' && $v !== []);
     }
 }

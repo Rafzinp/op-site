@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/css/header.css">
 <?php if ($home): ?><link rel="stylesheet" href="/assets/css/home.css"><?php endif ?>
 <link rel="stylesheet" href="/assets/css/footer.css">
+<?php if (!$home): ?><link rel="stylesheet" href="/assets/css/catalogue.css"><?php endif ?>
 <?php if (!empty($css)): ?><link rel="stylesheet" href="<?= e($css) ?>"><?php endif ?>
 <link rel="stylesheet" href="/assets/css/accordion.css">
 </head><body>
@@ -22,7 +23,8 @@
 <script src="/assets/js/header.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
 <script src="/assets/js/request-drawer.js" defer></script>
-<?php if (!$home): ?><script src="/assets/js/motion.js" defer></script><?php endif ?>
+<?php if (!$home): ?><script src="/assets/js/motion.js" defer></script>
+<script src="/assets/js/catalogue.js" defer></script><?php endif ?>
 <script src="/assets/js/ui.js" defer></script>
 <?php foreach (array_merge((array) ($js ?? []), (array) ($scripts ?? [])) as $script): ?><script src="<?= e($script) ?>" defer></script><?php endforeach ?>
 </body></html>

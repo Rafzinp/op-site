@@ -9,4 +9,5 @@ Admin\SettingsController::routes($this);
 Admin\CategoriesController::routes($this);
 Admin\ProductsController::routes($this);
 \Oslo\Site\PageController::routes($this);
+\Oslo\Site\CatalogueController::routes($this);
 $this->router->get('/admin', fn ($app) => Admin\Page::render($app, 'dashboard', [], 'Dashboard'));
