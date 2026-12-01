@@ -11,6 +11,7 @@ final class Page
     public const MENU = [
         'Overview' => ['/admin' => 'Dashboard'],
         'Collections' => ['/admin/products' => 'Products', '/admin/categories' => 'Product categories', '/admin/lookups' => 'Materials & types'],
+        'Inbox' => ['/admin/quotes' => 'Quote requests', '/admin/messages' => 'Contact messages'],
         'Appearance' => ['/admin/announcement' => 'Header & announcement'],
         'Administration' => ['/admin/users' => 'Users', '/admin/business' => 'Business settings'],
     ];

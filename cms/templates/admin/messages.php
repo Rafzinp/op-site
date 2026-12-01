@@ -1,0 +1,4 @@
+<form class="tools" method="get" action="/admin/messages"><input type="search" name="q" value="<?= e($q) ?>" placeholder="Search messages" aria-label="Search messages"><label><input type="checkbox" name="unread" value="1"<?= $unread ? ' checked' : '' ?>> Unread only</label><button>Filter</button></form>
+<div class="scroll"><table><thead><tr><th>From</th><th>Topic</th><th>Received (UTC)</th></tr></thead><tbody>
+<?php foreach ($messages as $row): ?><tr class="<?= $row['read_at'] ? '' : 'unread' ?>"><td><a href="/admin/messages/<?= (int) $row['id'] ?>"><?= e($row['name']) ?></a><?= $row['read_at'] ? '' : ' (unread)' ?><br><small><?= e($row['email']) ?></small></td><td><?= e($row['topic']) ?></td><td><?= e($row['created_at']) ?></td></tr>
+<?php endforeach ?><?php if (!$messages): ?><tr><td colspan="3">No messages found.</td></tr><?php endif ?></tbody></table></div>

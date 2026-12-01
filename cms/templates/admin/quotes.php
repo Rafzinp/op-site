@@ -1,0 +1,5 @@
+<form class="tools" method="get" action="/admin/quotes"><input type="search" name="q" value="<?= e($q) ?>" placeholder="Reference, name, company or email" aria-label="Search requests">
+<select name="status" aria-label="Status"><option value="">All statuses</option><?php foreach (\Oslo\Data\Quotes::STATUSES as $s_): ?><option<?= $status === $s_ ? ' selected' : '' ?>><?= e($s_) ?></option><?php endforeach ?></select><button>Filter</button></form>
+<div class="scroll"><table><thead><tr><th>Reference</th><th>Received (UTC)</th><th>Name</th><th>Estimate (QAR)</th><th>Status</th></tr></thead><tbody>
+<?php foreach ($quotes as $row): ?><tr><td><a href="/admin/quotes/<?= (int) $row['id'] ?>"><?= e($row['reference']) ?></a></td><td><?= e($row['created_at']) ?></td><td><?= e($row['name']) ?><br><small><?= e($row['company']) ?></small></td><td><?= e(money($row['estimate_qar'])) ?><?= $row['has_unpriced'] ? ' +' : '' ?></td><td><?= e($row['status']) ?></td></tr>
+<?php endforeach ?><?php if (!$quotes): ?><tr><td colspan="5">No requests found.</td></tr><?php endif ?></tbody></table></div>
