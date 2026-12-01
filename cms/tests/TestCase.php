@@ -46,6 +46,29 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         exec('rm -rf ' . escapeshellarg($this->tmp));
     }
 
+    protected const PASSWORD = 'correct-horse-battery';
+
+    protected function makeAdmin(string $email = 'admin@example.test', bool $active = true): int
+    {
+        $this->db->prepare('INSERT INTO admin_users (name, email, password_hash, active) VALUES (?, ?, ?, ?)')
+            ->execute(['Admin', $email, password_hash(self::PASSWORD, PASSWORD_DEFAULT), (int) $active]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    protected function actingAsAdmin(string $email = 'admin@example.test'): array
+    {
+        $id = $this->makeAdmin($email);
+        $this->session->set('admin_id', $id);
+        return ['id' => $id, 'email' => $email];
+    }
+
+    protected function count_(string $sql, array $params = []): int
+    {
+        $s = $this->db->prepare($sql);
+        $s->execute($params);
+        return (int) $s->fetchColumn();
+    }
+
     protected function get(string $path, array $query = []): Response
     {
         return $this->app->handle(new Request('GET', $path, $query, server: ['REMOTE_ADDR' => $this->ip]));

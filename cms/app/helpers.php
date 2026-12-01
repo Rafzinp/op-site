@@ -15,3 +15,8 @@ function money(string|float|null $v): string
     $f = (float) $v;
     return number_format($f, fmod($f, 1.0) === 0.0 ? 0 : 2);
 }
+
+function csrf_field(\Oslo\Http\App $app): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(\Oslo\Security\Csrf::token($app->session)) . '">';
+}

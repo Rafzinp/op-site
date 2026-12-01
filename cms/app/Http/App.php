@@ -2,6 +2,10 @@
 namespace Oslo\Http;
 
 use Oslo\Config;
+use Oslo\Mail\Message;
+use Oslo\Mail\Outbox;
+use Oslo\Mail\Senders;
+use Oslo\Security\AdminAuth;
 use Oslo\Security\Csrf;
 use Oslo\Security\Session;
 use Oslo\View;
@@ -48,10 +52,40 @@ final class App
                 return $this->error($request, 419, 'Your session has expired. Reload the page and try again.');
             }
         }
+        $path = rtrim($request->path, '/') ?: '/';
+        if (($path === '/admin' || str_starts_with($path, '/admin/'))
+            && !in_array($path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup'], true)
+            && (new AdminAuth($this))->user() === null) {
+            return Response::redirect('/admin/login');
+        }
         $match = $this->router->match($request->method, $request->path);
         return $match === null
             ? $this->error($request, 404, 'Page not found.')
             : $match[0]($this, $request, $match[1]);
+    }
+
+    /** Queue first, then try to send. A failing mail server never fails the request. */
+    public function mail(Message ...$messages): void
+    {
+        $outbox = new Outbox($this->db);
+        foreach ($messages as $message) {
+            $outbox->queue($message);
+        }
+        $this->flushMail();
+    }
+
+    public function flushMail(int $limit = 5): void
+    {
+        try {
+            (new Outbox($this->db))->flush(Senders::fromConfig($this->config), $limit);
+        } catch (\Throwable $e) {
+            $this->log($e);
+        }
+    }
+
+    public function url(string $path): string
+    {
+        return rtrim((string) $this->config->get('app.url'), '/') . $path;
     }
 
     private static function bytes(string $v): int

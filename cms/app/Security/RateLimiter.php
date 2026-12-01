@@ -24,4 +24,9 @@ final class RateLimiter
         Db::run($this->db, 'INSERT INTO rate_limits (bucket, key_hash, hit_at) VALUES (?, ?, ?)', [$bucket, $hash, $now->format('Y-m-d H:i:s')]);
         return true;
     }
+
+    public function clear(string $bucket, string $key): void
+    {
+        Db::run($this->db, 'DELETE FROM rate_limits WHERE bucket = ? AND key_hash = ?', [$bucket, hash('sha256', $key)]);
+    }
 }

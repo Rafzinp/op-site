@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+// usage: bin/create-admin "Name" email@example.com   (the password is read from standard input)
+require __DIR__ . '/../vendor/autoload.php';
+[$name, $email] = [$argv[1] ?? '', $argv[2] ?? ''];
+if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    fwrite(STDERR, "usage: bin/create-admin \"Name\" email@example.com\n");
+    exit(1);
+}
+fwrite(STDERR, 'Password (12 characters or more): ');
+$password = rtrim((string) fgets(STDIN), "\r\n");
+if (mb_strlen($password) < Oslo\Security\AdminAuth::MIN_PASSWORD) {
+    fwrite(STDERR, "Too short.\n");
+    exit(1);
+}
+$config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
+$admins = new Oslo\Data\Admins(Oslo\Db::connect($config));
+if ($admins->byEmail($email)) {
+    fwrite(STDERR, "That email already has an account.\n");
+    exit(1);
+}
+$admins->create($name, $email, $password);
+echo "Admin created.\n";
