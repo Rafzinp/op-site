@@ -10,6 +10,7 @@ final class Page
     /** Sidebar, in the approved grouping. An item is listed only once its screen exists. */
     public const MENU = [
         'Overview' => ['/admin' => 'Dashboard'],
+        'Collections' => ['/admin/products' => 'Products', '/admin/categories' => 'Product categories', '/admin/lookups' => 'Materials & types'],
         'Appearance' => ['/admin/announcement' => 'Header & announcement'],
         'Administration' => ['/admin/users' => 'Users', '/admin/business' => 'Business settings'],
     ];

@@ -30,15 +30,43 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
             'app' => ['url' => 'https://example.test', 'storage' => $this->tmp . '/storage', 'public' => $this->tmp . '/public', 'key' => str_repeat('k', 40), 'setup_token' => 'setup-token-for-tests'],
             'mail' => ['driver' => 'file', 'from' => 'no-reply@example.test', 'from_name' => 'oslopack'],
         ]);
-        $this->db = Db::connect($this->config);
-        $this->db->exec('SET FOREIGN_KEY_CHECKS=0');
-        foreach ($this->db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $table) {
-            $this->db->exec("DROP TABLE `$table`");
-        }
-        $this->db->exec('SET FOREIGN_KEY_CHECKS=1');
-        Migrator::run($this->db, __DIR__ . '/../database/migrations');
+        $this->db = self::freshDatabase($this->config);
         $this->session = new ArraySession();
         $this->app = new App($this->config, $this->db, $this->session);
+    }
+
+    private static ?PDO $shared = null;
+
+    /** The schema is built once per run; each test starts with empty tables and the migrations' own rows. */
+    private static function freshDatabase(Config $config): PDO
+    {
+        $dir = __DIR__ . '/../database/migrations';
+        $first = self::$shared === null;
+        $db = self::$shared ??= Db::connect($config);
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        $db->exec('SET FOREIGN_KEY_CHECKS=0');
+        foreach ($db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $table) {
+            if ($first) {
+                $db->exec("DROP TABLE `$table`");
+            } elseif ($table !== 'migrations') {
+                $db->exec("DELETE FROM `$table`");
+            }
+        }
+        $db->exec('SET FOREIGN_KEY_CHECKS=1');
+        if ($first) {
+            Migrator::run($db, $dir);
+        } else {
+            foreach (glob("$dir/*.sql") as $file) {
+                foreach (preg_split('/;\s*$/m', file_get_contents($file)) as $sql) {
+                    if (str_starts_with(ltrim($sql), 'INSERT')) {
+                        $db->exec($sql);
+                    }
+                }
+            }
+        }
+        return $db;
     }
 
     protected function tearDown(): void
@@ -85,6 +113,22 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return $table === 'categories'
             ? $lookups->save(null, ['name' => $name, 'image_path' => '/assets/img/cup.jpg', 'sort' => 0])
             : (new \Oslo\Data\Lookups($this->db))->add($table, $name);
+    }
+
+    /** A $_FILES entry for a generated image or any bytes. */
+    protected function upload(string $name, string $bytes): array
+    {
+        $path = $this->tmp . '/' . bin2hex(random_bytes(5));
+        file_put_contents($path, $bytes);
+        return ['name' => $name, 'tmp_name' => $path, 'size' => strlen($bytes), 'error' => UPLOAD_ERR_OK, 'type' => 'ignored/ignored'];
+    }
+
+    protected function png(int $w = 40, int $h = 30): string
+    {
+        $image = imagecreatetruecolor($w, $h);
+        ob_start();
+        imagepng($image);
+        return ob_get_clean();
     }
 
     protected function get(string $path, array $query = []): Response

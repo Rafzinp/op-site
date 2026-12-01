@@ -1,0 +1,4 @@
+<form class="tools" method="get" action="/admin/products"><input type="search" name="q" value="<?= e($q) ?>" placeholder="Search name or SKU" aria-label="Search products"><button>Search</button><a class="button" href="/admin/products/new">New product</a></form>
+<div class="scroll"><table><thead><tr><th></th><th>Name</th><th>Category</th><th>Price (QAR)</th><th>Status</th></tr></thead><tbody>
+<?php foreach ($products as $p): ?><tr><td><img src="<?= e($p['image_path']) ?>" alt="" loading="lazy"></td><td><a href="/admin/products/<?= (int) $p['id'] ?>"><?= e($p['name']) ?></a></td><td><?= e($p['category_name']) ?></td><td><?= $p['price_qar'] === null ? 'On request' : e(money($p['price_qar'])) ?></td><td><?= $p['published'] ? 'Published' : 'Hidden' ?></td></tr>
+<?php endforeach ?><?php if (!$products): ?><tr><td colspan="5">No products found.</td></tr><?php endif ?></tbody></table></div>
