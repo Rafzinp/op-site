@@ -25,3 +25,4 @@
 #rq-summary .ri{display:grid;grid-template-columns:56px minmax(0,1fr) auto}
 .ri-x{min-height:44px;border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--muted);font-size:13px}
 .g>aside#rq-summary{display:block}
+.field-err{display:block;margin-top:6px;color:#8d1616;font-size:13px}
