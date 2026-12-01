@@ -89,7 +89,7 @@ final class SessionTest extends TestCase
         $other = new \Oslo\Security\ArraySession();
         $otherApp = new \Oslo\Http\App($this->config, $this->db, $other);
         (new AdminAuth($otherApp))->establish((new Admins($this->db))->find($this->me['id']));
-        $this->assertSame(303, $this->post('/admin/account/signout-others')->status);
+        $this->assertSame(303, $this->post('/admin/account/signout-others', ['current' => self::PASSWORD])->status);
         $this->assertTrue($this->signedIn());
         $this->assertNull((new AdminAuth($otherApp))->user());
     }
@@ -153,5 +153,39 @@ final class SessionTest extends TestCase
     {
         $out = $this->native('$s->set("x", 1); $p = session_get_cookie_params(); echo session_name(), "|", (int) $p["secure"], (int) $p["httponly"], "|", $p["samesite"], "|", $p["path"], "|", $p["domain"], "|", ini_get("session.use_strict_mode"), ini_get("session.use_only_cookies");');
         $this->assertSame('__Host-oslo|11|Lax|/||11', $out);
+    }
+
+    public static function rotations(): array
+    {
+        return ['sign out other devices' => ['/admin/account/signout-others', []], 'password change' => ['/admin/account/password', ['password' => 'a-new-long-password']]];
+    }
+
+    /** Neither action may restart the 12-hour limit, or a session could be kept alive for ever. */
+    #[DataProvider('rotations')]
+    public function test_account_actions_do_not_restart_the_12_hour_limit(string $url, array $extra): void
+    {
+        $this->signIn();
+        for ($i = 0; $i < 13; $i++) {
+            $this->now += 3000;
+            $this->assertTrue($this->signedIn());
+        }
+        $this->assertSame(303, $this->post($url, $extra + ['current' => self::PASSWORD])->status);
+        $this->now += 3000;   // 14 x 50 minutes is within 12 hours
+        $this->assertTrue($this->signedIn());
+        $this->now += 1300;   // now past 12 hours since signing in
+        $this->assertFalse($this->signedIn());
+    }
+
+    public function test_signing_out_other_devices_needs_the_current_password(): void
+    {
+        $this->signIn();
+        $other = new \Oslo\Security\ArraySession();
+        $otherApp = new \Oslo\Http\App($this->config, $this->db, $other);
+        $otherApp->clock = $this->app->clock;
+        (new AdminAuth($otherApp))->establish((new Admins($this->db))->find($this->me['id']));
+        foreach ([[], ['current' => 'wrong-password-123']] as $data) {
+            $this->assertSame(422, $this->post('/admin/account/signout-others', $data)->status);
+        }
+        $this->assertNotNull((new AdminAuth($otherApp))->user());
     }
 }

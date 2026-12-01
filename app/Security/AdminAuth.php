@@ -33,7 +33,7 @@ final class AdminAuth
         return true;
     }
 
-    /** Signs this session in as $user, under a new session ID. */
+    /** Signs this session in as $user, under a new session ID. The 12-hour limit counts from this sign-in. */
     public function establish(array $user): void
     {
         $session = $this->app->session;
@@ -42,6 +42,14 @@ final class AdminAuth
         $session->set('admin_version', (int) $user['session_version']);
         $session->set('admin_started', $this->app->time());
         $session->set('admin_seen', $this->app->time());
+    }
+
+    /** New session ID and version for someone already signed in. The 12-hour limit is NOT restarted. */
+    public function renew(array $user): void
+    {
+        $started = (int) $this->app->session->get('admin_started');
+        $this->establish($user);
+        $this->app->session->set('admin_started', $started);
     }
 
     /** The signed-in admin, or null. Each use restarts the idle clock. */
