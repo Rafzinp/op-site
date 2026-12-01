@@ -165,6 +165,9 @@ final class Products
 
     public function delete(int $id): void
     {
+        if (Db::run($this->db, 'SELECT 1 FROM quote_items WHERE product_id = ? LIMIT 1', [$id])->fetchColumn()) {
+            throw new \DomainException('A quote request uses this product. Hide it instead: untick Published.');
+        }
         Db::run($this->db, 'DELETE FROM products WHERE id = ?', [$id]);
     }
 
