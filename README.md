@@ -23,6 +23,10 @@ npm run build
 
 This writes a minified copy to `dist/` (ignored by git). The `v2/` design draft is not included. Deploy `dist/`, and keep editing the source files. Only assets that a page, stylesheet or script names by file name are copied, so write file names out in full instead of building them from pieces in JavaScript. Preview the result with `npm run serve:dist` at http://localhost:8081.
 
+## Admin and PHP site
+
+`cms/` holds a PHP and MySQL version of this site with an admin dashboard. See [cms/README.md](cms/README.md). The static pages here remain the GitHub Pages preview.
+
 ## Pages
 
 | File | Page |

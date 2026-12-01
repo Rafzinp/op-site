@@ -1,0 +1,18 @@
+#!/bin/bash
+# Builds build/oslopack-r1.zip: production libraries only, minified public CSS and JS, no config, data or tests.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ESBUILD="$PWD/../node_modules/.bin/esbuild"
+[ -x "$ESBUILD" ] || { echo "Run 'npm install' in the repository root first." >&2; exit 1; }
+OUT="$PWD/build/oslopack"
+rm -rf build && mkdir -p "$OUT/storage" "$OUT/public/uploads"
+cp -R app templates database bin composer.json composer.lock config.example.php README.md "$OUT/"
+cp -R public/assets public/index.php public/.htaccess "$OUT/public/"
+cp public/uploads/.htaccess "$OUT/public/uploads/"
+printf 'Require all denied\n' > "$OUT/storage/.htaccess"
+find "$OUT/public/assets" -type f \( -name '*.css' -o -name '*.js' \) | while read -r file; do
+  "$ESBUILD" "$file" --minify --charset=utf8 --allow-overwrite --outfile="$file" --log-level=error
+done
+(cd "$OUT" && composer install --no-dev --optimize-autoloader --no-interaction --quiet)
+(cd build && zip -qr oslopack-r1.zip oslopack)
+echo "Built build/oslopack-r1.zip"
