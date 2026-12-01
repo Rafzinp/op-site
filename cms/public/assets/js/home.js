@@ -38,7 +38,7 @@ els.forEach(function(e){var p=e.parentNode,i=[].indexOf.call(p.children,e);e.sty
 /* product card CTA: plus -> check, label swap, count updates through the request store */
 document.querySelectorAll('[data-quick-add]').forEach(function(b){var lb=b.querySelector('.lb'),t;
   b.addEventListener('click',function(){var api=window.opRequest;if(!api||!api.quickAdd)return;
-    api.quickAdd(b.getAttribute('data-quick-add'),{name:b.dataset.name,price:b.dataset.price,img:b.dataset.img,sizes:(b.dataset.sizes||'').split('|').filter(Boolean)},b);b.classList.add('added');lb.textContent='Added to cart';
+    api.quickAdd(b.getAttribute('data-quick-add'),null,b);b.classList.add('added');lb.textContent='Added to cart';
     clearTimeout(t);t=setTimeout(function(){b.classList.remove('added');lb.textContent='Add to cart'},1800)})});
 /* fly-to-request: the product image arcs to the cart when an item is confirmed */
 var src=null,last=0,cnt=document.querySelector('[data-request-count]'),prev=cnt?(+cnt.textContent||0):0;

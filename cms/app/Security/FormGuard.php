@@ -21,7 +21,8 @@ final class FormGuard
             return false;
         }
         $stamp = $request->input('started_at');
-        $time = (int) $stamp;
+        // split first: casting "123.e4…" straight to a number would read it as an exponent
+        $time = (int) explode('.', $stamp, 2)[0];
         return hash_equals(self::stamp($config, $time), $stamp) && time() - $time >= self::MIN_SECONDS;
     }
 

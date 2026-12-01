@@ -16,11 +16,11 @@ return [
     '/privacy-policy.html' => ['template' => 'privacy-policy', 'title' => 'Privacy policy | oslopack', 'description' => 'Privacy policy for oslopack customers in Qatar.', 'home' => false, 'css' => '/assets/css/pages/privacy-policy.css'],
     '/products.html' => ['template' => 'products', 'title' => 'Shop all products | oslopack', 'description' => 'Shop cups, boxes, bags and containers by the carton.', 'home' => false, 'css' => '/assets/css/pages/products.css'],
     '/refund-policy.html' => ['template' => 'refund-policy', 'title' => 'Refund policy | oslopack', 'description' => 'Refund policy for oslopack customers in Qatar.', 'home' => false, 'css' => '/assets/css/pages/refund-policy.css'],
-    '/request-for-quote.html' => ['template' => 'request-for-quote', 'title' => 'Request a quote | oslopack', 'description' => 'Tell us what you need and we reply with prices within one working day.', 'home' => false, 'css' => '/assets/css/pages/request-for-quote.css'],
+    '/request-for-quote.html' => ['js' => '/assets/js/quote-form.js', 'template' => 'request-for-quote', 'title' => 'Request a quote | oslopack', 'description' => 'Tell us what you need and we reply with prices within one working day.', 'home' => false, 'css' => '/assets/css/pages/request-for-quote.css'],
     '/reviews.html' => ['template' => 'reviews', 'title' => 'Reviews | oslopack', 'description' => 'What oslopack customers say.', 'home' => false, 'css' => '/assets/css/pages/reviews.css'],
     '/search.html' => ['template' => 'search', 'title' => 'Search | oslopack', 'description' => 'Search oslopack products.', 'home' => false, 'css' => '/assets/css/pages/search.css'],
     '/shipping-policy.html' => ['template' => 'shipping-policy', 'title' => 'Shipping policy | oslopack', 'description' => 'Shipping policy for oslopack customers in Qatar.', 'home' => false, 'css' => '/assets/css/pages/shipping-policy.css'],
     '/terms.html' => ['template' => 'terms', 'title' => 'Terms & Conditions | oslopack', 'description' => 'Terms & Conditions for oslopack customers in Qatar.', 'home' => false, 'css' => '/assets/css/pages/terms.css'],
-    '/thank-you.html' => ['template' => 'thank-you', 'title' => 'Request sent | oslopack', 'description' => 'Your request has been sent.', 'home' => false, 'css' => '/assets/css/pages/thank-you.css'],
+    '/thank-you.html' => ['js' => '/assets/js/thank-you.js', 'template' => 'thank-you', 'title' => 'Request sent | oslopack', 'description' => 'Your request has been sent.', 'home' => false, 'css' => '/assets/css/pages/thank-you.css'],
     '/wishlist.html' => ['template' => 'wishlist', 'title' => 'Wishlist | oslopack', 'description' => 'Your saved products.', 'home' => false, 'css' => '/assets/css/pages/wishlist.css'],
 ];
