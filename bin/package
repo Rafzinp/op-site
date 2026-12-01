@@ -1,18 +1,34 @@
 #!/bin/bash
-# Builds build/oslopack-r1.zip: production libraries only, minified public CSS and JS, no config, data or tests.
+# Builds build/oslopack.zip: a private application folder and a web root. No config, data, tests, backup or development libraries.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ESBUILD="$PWD/node_modules/.bin/esbuild"
 [ -x "$ESBUILD" ] || { echo "Run 'npm install' first." >&2; exit 1; }
-OUT="$PWD/build/oslopack"
-rm -rf build && mkdir -p "$OUT/storage" "$OUT/public/uploads"
-cp -R app templates database bin composer.json composer.lock config.example.php README.md "$OUT/"
-cp -R public/assets public/index.php public/.htaccess "$OUT/public/"
-cp public/uploads/.htaccess "$OUT/public/uploads/"
-printf 'Require all denied\n' > "$OUT/storage/.htaccess"
-find "$OUT/public/assets" -type f \( -name '*.css' -o -name '*.js' \) | while read -r file; do
+rm -rf build
+APP="$PWD/build/package/oslopack-app"
+WEB="$PWD/build/package/public_html"
+mkdir -p "$APP/storage" "$APP/import-source" "$WEB/uploads"
+
+cp -R app templates database bin composer.json composer.lock "$APP/"
+rm "$APP/bin/package" "$APP/bin/local-server"
+cp docs/DEPLOY.md "$APP/"
+# in the package the web root is the neighbouring public_html folder
+sed "s#__DIR__ \. '/public'#dirname(__DIR__) . '/public_html'#" config.example.php > "$APP/config.example.php"
+grep -q "dirname(__DIR__) . '/public_html'" "$APP/config.example.php" || { echo "config.example.php was not adjusted" >&2; exit 1; }
+printf 'Require all denied\n' > "$APP/.htaccess"
+
+# the old pages the one-time catalogue import reads (no client logos)
+cp backup/static-v1/*.html "$APP/import-source/"
+cp -R backup/static-v1/industries "$APP/import-source/"
+mkdir -p "$APP/import-source/assets"
+cp -R backup/static-v1/assets/img "$APP/import-source/assets/"
+rm -rf "$APP/import-source/assets/img/logos"
+
+cp -R public/assets public/index.php public/.htaccess "$WEB/"
+cp public/uploads/.htaccess "$WEB/uploads/"
+find "$WEB/assets" -type f \( -name '*.css' -o -name '*.js' \) | while read -r file; do
   "$ESBUILD" "$file" --minify --charset=utf8 --allow-overwrite --outfile="$file" --log-level=error
 done
-(cd "$OUT" && composer install --no-dev --optimize-autoloader --no-interaction --quiet)
-(cd build && zip -qr oslopack-r1.zip oslopack)
-echo "Built build/oslopack-r1.zip"
+(cd "$APP" && composer install --no-dev --optimize-autoloader --no-interaction --quiet)
+(cd build/package && zip -qr ../oslopack.zip oslopack-app public_html)
+echo "Built build/oslopack.zip"

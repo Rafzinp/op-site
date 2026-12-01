@@ -1,10 +1,10 @@
 #!/usr/bin/env php
 <?php
-// usage: bin/import-content /path/to/old/static/site
+// usage: bin/import-content [/path/to/old/static/site]
 require __DIR__ . '/../vendor/autoload.php';
-$root = rtrim($argv[1] ?? '', '/');
+$root = rtrim($argv[1] ?? dirname(__DIR__) . '/import-source', '/');
 if (!is_file("$root/products.html")) {
-    fwrite(STDERR, "usage: bin/import-content /path/to/old/static/site\n");
+    fwrite(STDERR, "usage: bin/import-content [/path/to/old/static/site]\n");
     exit(1);
 }
 $config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');

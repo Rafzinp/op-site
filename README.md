@@ -1,42 +1,72 @@
-# oslopack CMS (Release 1)
+# oslopack
 
-Plain PHP and MySQL/MariaDB. Manages products, categories, contact details and the announcement bar, and stores and emails quote requests and contact messages. The static site at the repository root is separate and unchanged.
+The oslopack website and admin in plain PHP with MySQL or MariaDB. No framework.
 
-## Requirements
-PHP 8.3 or newer with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `dom`, `gd` (with WebP); MySQL or MariaDB; HTTPS; `upload_max_filesize` 20M or more and `post_max_size` 22M or more. Check with `php bin/check-host`.
+| Folder | Contents |
+|---|---|
+| `app/` | PHP code: HTTP, admin, public pages, data, mail, security |
+| `templates/` | Page, admin and email templates |
+| `public/` | The only web-visible folder (`index.php`, assets, uploads) |
+| `database/` | Migrations and import choices |
+| `bin/` | `migrate`, `create-admin`, `import-content`, `send-mail`, `backup`, `check-host`, `package` |
+| `tests/` | PHPUnit and JavaScript tests |
+| `storage/` | Private runtime files (not in git) |
+| `backup/static-v1/` | The earlier static HTML site, unchanged (git tag `static-v1`) |
+| `deployments/` | Local deployed copy (not in git) |
+| `docs/` | [Deployment guide](docs/DEPLOY.md), design and plans |
 
-## Local development
+## Develop
+
 ```bash
 composer install
-cp config.example.php config.php   # then edit it
+```
+
+```bash
+npm install
+```
+
+Copy `config.example.php` to `config.php` and edit it (for local use: `app.url` `http://localhost:8090`, `mail.driver` `file`). Then:
+
+```bash
 php bin/migrate
-php bin/import-content ..
-php bin/create-admin "Your name" you@example.com
+```
+
+```bash
+php bin/import-content backup/static-v1
+```
+
+```bash
+php bin/create-admin "Your Name" you@example.com
+```
+
+```bash
 php -d upload_max_filesize=25M -d post_max_size=26M -S localhost:8090 -t public public/index.php
 ```
-Tests need an empty database named `oslo_test` (set `OSLO_TEST_DSN` in `phpunit.xml` for your socket or host): `vendor/bin/phpunit`.
+
+Tests need an empty database named `oslo_test` (set `OSLO_TEST_DSN` in `phpunit.xml` for your socket). They erase it.
+
+```bash
+vendor/bin/phpunit
+```
+
+```bash
+npm run test:js
+```
+
+## Sessions
+- Browsing the public site sets no cookie. A session starts on the contact page, in the admin, or when a form is about to be sent.
+- Admins are signed out after 60 minutes idle or 12 hours in total.
+- Changing a password, disabling a user or "Sign out other devices" ends sessions at once.
+- The cookie is HttpOnly and SameSite=Lax; on HTTPS it is Secure with the `__Host-` prefix. Session files stay in `storage/sessions`.
+
+## Responsive layouts
+Give a grid the `g` class and set its desktop columns with `style="--cols:1fr 1fr"`. Below 1000px it becomes one column unless it has a modifier: `g-t2`, `g-m`, `g-p`, `g-2`, `g-3` or `g-4`. See `public/assets/css/chrome.css`.
 
 ## Prices to choose
-Five products show different prices on the old pages. They import hidden. Put your choice in `database/seed/price-choices.json`, for example `{"kraft-lunch-box": 210, "bagasse-burger-box": null}` (`null` means "Price on request"), and run `bin/import-content` again, or edit them in the admin.
+Five products show different prices on the old pages and import hidden. Set them in the admin, or put choices in `database/seed/price-choices.json` before the first import, for example `{"kraft-lunch-box": 210, "bagasse-burger-box": null}` (`null` means "Price on request").
 
-## Deploying to shared hosting
-1. On your computer run `npm install` in the repository root, then `cms/bin/package`. Upload `build/oslopack-r1.zip`.
-2. Unzip **outside** the web root, for example `~/oslopack/`. Point the domain's document root to `~/oslopack/public`. If the host cannot do that, stop and ask for a review: `app`, `templates`, `storage` and `config.php` must not be web-visible.
-3. Create a database. Copy `config.example.php` to `config.php`; set the database, `app.url` (https, no trailing slash), a random `app.key` of 40+ characters, and the SMTP settings with `mail.driver` set to `smtp`.
-4. Run `php bin/check-host` and `php bin/migrate`.
-5. Import: copy the old static pages to a temporary private folder and run `php bin/import-content /path/to/it`.
-6. First admin: `php bin/create-admin "Name" email`. Without SSH, set a random `app.setup_token` (16+ characters), open `/admin/setup?key=THE_TOKEN`, then empty the token.
-7. Cron: `*/5 * * * * php ~/oslopack/bin/send-mail` and `0 2 * * * php ~/oslopack/bin/backup`.
+## Not yet built
+Customer request history, reviews, editors for the other pages, blog, newsletter and drafts (Releases 2 and 3). Those features are hidden.
 
-`bin/migrate` and `bin/import-content` need command-line PHP (SSH or a one-off cron job). A host with neither needs another way to run them.
-
-Email is sent after the visitor has the reply, with short timeouts. Set up cron anyway: without it, anything that fails or is left over waits until another request or an admin opening the dashboard triggers sending. Backups need `mysqldump` and `tar`; if the host lacks them, use its own backup tool. Copy backups off the server.
-
-## Restore
-Create an empty database, load `db-*.sql` into it, then unpack `files-*.tar.gz`: `artwork/` goes into `storage/`, `uploads/` into `public/`.
-
-## Not in Release 1
-My requests, reviews, editing other pages, blog, newsletter and saved drafts come in Releases 2 and 3. Those features are hidden.
-
-## Not yet tested
-Real SMTP delivery, Apache `.htaccess` rules, the host's upload limits and a physical phone.
+## GitHub Pages
+The old GitHub Pages preview serves `main`. This layout moves the static files into `backup/`, so **do not merge it into `main`** until the Pages source has been changed or the preview is no longer needed.

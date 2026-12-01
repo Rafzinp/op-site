@@ -1,7 +1,10 @@
 <?php
-require __DIR__ . '/../vendor/autoload.php';
+// two layouts: the repository (public/ inside the project) and the upload package
+// (public_html/ next to the private oslopack-app/ folder)
+$root = is_file(__DIR__ . '/../vendor/autoload.php') ? dirname(__DIR__) : dirname(__DIR__) . '/oslopack-app';
+require $root . '/vendor/autoload.php';
 
-$configFile = getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php';
+$configFile = getenv('OSLO_CONFIG') ?: $root . '/config.php';
 
 use Oslo\Config;
 use Oslo\Db;

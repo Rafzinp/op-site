@@ -1,0 +1,83 @@
+#!/bin/bash
+# Local production-like copy: the real package under the Mac's Apache with PHP-FPM, as your own user. No sudo.
+#   bin/local-server deploy   build the package and install it into deployments/local (keeps config, storage, uploads)
+#   bin/local-server start | stop | status
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DIR="$ROOT/deployments/local"
+RUN="$DIR/run"
+APP="$DIR/oslopack-app"
+WEB="$DIR/public_html"
+PORT="${OSLO_PORT:-8095}"
+SOCK="/tmp/oslo-local-fpm-$PORT.sock"
+MODULES=/usr/libexec/apache2
+FPM="$(command -v php-fpm || echo /opt/homebrew/opt/php/sbin/php-fpm)"
+
+write_configs() {
+  mkdir -p "$RUN"
+  {
+    echo "ServerRoot \"/usr\""
+    echo "ServerName localhost"
+    echo "Listen 127.0.0.1:$PORT"
+    echo "PidFile \"$RUN/httpd.pid\""
+    echo "DefaultRuntimeDir \"$RUN\""
+    echo "ErrorLog \"$RUN/apache-error.log\""
+    for m in mpm_prefork authz_core authz_host unixd mime dir rewrite proxy proxy_fcgi log_config; do echo "LoadModule ${m}_module $MODULES/mod_$m.so"; done
+    echo "TypesConfig /private/etc/apache2/mime.types"
+    echo "AddType image/webp .webp"
+    echo "DocumentRoot \"$WEB\""
+    echo "<Directory />"
+    echo "  AllowOverride None"
+    echo "  Require all denied"
+    echo "</Directory>"
+    echo "<Directory \"$WEB\">"
+    # deliberately without "Options", like strict shared hosts
+    echo "  AllowOverride FileInfo AuthConfig Limit Indexes"
+    echo "  Require all granted"
+    echo "</Directory>"
+    echo "<FilesMatch \"\\.php\$\">"
+    echo "  SetHandler \"proxy:unix:$SOCK|fcgi://localhost\""
+    echo "</FilesMatch>"
+  } > "$RUN/httpd.conf"
+  cat > "$RUN/php-fpm.conf" <<CONF
+[global]
+pid = $RUN/php-fpm.pid
+error_log = $RUN/php-fpm-error.log
+[www]
+listen = $SOCK
+pm = static
+pm.max_children = 4
+catch_workers_output = yes
+php_admin_value[upload_max_filesize] = 25M
+php_admin_value[post_max_size] = 26M
+php_admin_value[error_log] = $RUN/php-error.log
+CONF
+}
+
+running() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
+
+case "${1:-status}" in
+  deploy)
+    "$ROOT/bin/package"
+    mkdir -p "$DIR"
+    # the package holds no config, stored files or uploads, so unzipping over an install keeps them
+    unzip -oq "$ROOT/build/oslopack.zip" -d "$DIR"
+    chmod 700 "$APP/storage"
+    echo "Installed into $DIR"
+    ;;
+  start)
+    [ -f "$APP/config.php" ] || { echo "Missing $APP/config.php (copy config.example.php)." >&2; exit 1; }
+    write_configs
+    running "$RUN/php-fpm.pid" || "$FPM" --fpm-config "$RUN/php-fpm.conf" --daemonize
+    running "$RUN/httpd.pid" || /usr/sbin/httpd -f "$RUN/httpd.conf" -k start
+    echo "Running at http://localhost:$PORT"
+    ;;
+  stop)
+    for pid in "$RUN/httpd.pid" "$RUN/php-fpm.pid"; do running "$pid" && kill "$(cat "$pid")" || true; done
+    echo "Stopped."
+    ;;
+  status)
+    for name in httpd php-fpm; do if running "$RUN/$name.pid"; then echo "$name running"; else echo "$name stopped"; fi; done
+    ;;
+  *) echo "usage: bin/local-server deploy|start|stop|status" >&2; exit 1 ;;
+esac

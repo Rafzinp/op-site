@@ -66,7 +66,8 @@ final class App
             if (!Csrf::check($this->session, is_string($token) ? $token : null)) {
                 // an admin whose session has gone is sent to sign in, not to an error page
                 if (str_starts_with($request->path, '/admin') && (new AdminAuth($this))->user() === null
-                    && !in_array($request->path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup'], true)) {
+                    && !str_starts_with($request->path, '/admin/setup')
+                    && !in_array($request->path, ['/admin/login', '/admin/forgot', '/admin/set-password'], true)) {
                     $this->session->set('flash', 'Your session ended, so nothing was changed. Sign in and try again.');
                     return Response::redirect('/admin/login', 303);
                 }
@@ -78,7 +79,7 @@ final class App
         }
         $path = rtrim($request->path, '/') ?: '/';
         if (($path === '/admin' || str_starts_with($path, '/admin/'))
-            && !in_array($path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup'], true)
+            && !in_array($path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup', '/admin/setup/database', '/admin/setup/import'], true)
             && (new AdminAuth($this))->user() === null) {
             return Response::redirect('/admin/login');
         }

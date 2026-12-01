@@ -27,6 +27,7 @@ final class AuthController
         $r->post('/admin/set-password', self::setPassword(...));
         $r->get('/admin/setup', self::showSetup(...));
         $r->post('/admin/setup', self::setup(...));
+        SetupSteps::routes($app);
     }
 
     public static function login(App $app, Request $req): Response
@@ -101,20 +102,19 @@ final class AuthController
 
     private static function setupOpen(App $app, string $key): bool
     {
-        $token = (string) $app->config->get('app.setup_token', '');
-        return strlen($token) >= 16 && hash_equals($token, $key) && (new Admins($app->db))->count() === 0;
+        return SetupSteps::open($app, $key);
     }
 
     public static function showSetup(App $app, Request $req): Response
     {
         return self::setupOpen($app, $req->param('key'))
-            ? Page::render($app, 'setup', ['key' => $req->param('key'), 'values' => ['name' => '', 'email' => ''], 'errors' => []], 'Create the first admin')
+            ? Page::render($app, 'setup', SetupSteps::view($app, $req->param('key'), ['name' => '', 'email' => ''], []), 'Set up the site')
             : $app->error($req, 404, 'Page not found.');
     }
 
     public static function setup(App $app, Request $req): Response
     {
-        if (!self::setupOpen($app, $req->input('key'))) {
+        if (!self::setupOpen($app, $req->input('key')) || !SetupSteps::prepared($app)) {
             return $app->error($req, 404, 'Page not found.');
         }
         $values = ['name' => $req->input('name'), 'email' => $req->input('email')];
@@ -124,7 +124,7 @@ final class AuthController
             $errors['password'] = 'Use at least 12 characters.';
         }
         if ($errors) {
-            return Page::render($app, 'setup', ['key' => $req->input('key'), 'values' => $values, 'errors' => $errors], 'Create the first admin', 422);
+            return Page::render($app, 'setup', SetupSteps::view($app, $req->input('key'), $values, $errors), 'Set up the site', 422);
         }
         (new Admins($app->db))->create($values['name'], $values['email'], $password);
         return Page::done($app, 'Admin created. Sign in now, then clear setup_token in config.php.', '/admin/login');

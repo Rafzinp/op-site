@@ -8,7 +8,17 @@ if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit(1);
 }
 fwrite(STDERR, 'Password (12 characters or more): ');
+// hide the typing when a person is at the keyboard
+$hide = function_exists('stream_isatty') && stream_isatty(STDIN) && DIRECTORY_SEPARATOR === '/';
+if ($hide) {
+    register_shutdown_function(static fn () => shell_exec('stty echo'));
+    shell_exec('stty -echo');
+}
 $password = rtrim((string) fgets(STDIN), "\r\n");
+if ($hide) {
+    shell_exec('stty echo');
+    fwrite(STDERR, "\n");
+}
 if (mb_strlen($password) < Oslo\Security\AdminAuth::MIN_PASSWORD) {
     fwrite(STDERR, "Too short.\n");
     exit(1);
