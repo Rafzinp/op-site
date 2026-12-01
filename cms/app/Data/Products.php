@@ -1,0 +1,185 @@
+<?php
+namespace Oslo\Data;
+
+use Oslo\Db;
+use PDO;
+
+final class Products
+{
+    private const COLUMNS = ['name', 'sku', 'category_id', 'material_id', 'short_description', 'price_qar', 'pack_quantity', 'badge', 'image_path', 'published'];
+
+    public function __construct(private PDO $db) {}
+
+    private static function marks(array $values): string
+    {
+        return implode(',', array_fill(0, count($values), '?'));
+    }
+
+    /** @return array{items: array, total: int, hasMore: bool} items are cumulative up to the requested page */
+    public function search(ProductQuery $query): array
+    {
+        $where = ['p.published = 1'];
+        $params = [];
+        foreach (preg_split('/\s+/u', $query->q, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            $like = '%' . addcslashes($word, '\\%_') . '%';
+            $where[] = '(p.name LIKE ? OR p.sku LIKE ? OR c.name LIKE ? OR m.name LIKE ? OR EXISTS (SELECT 1 FROM product_sizes s WHERE s.product_id = p.id AND s.label LIKE ?))';
+            array_push($params, $like, $like, $like, $like, $like);
+        }
+        if ($query->category !== null) {
+            $where[] = 'c.slug = ?';
+            $params[] = $query->category;
+        }
+        if ($query->materials) {
+            $where[] = 'p.material_id IN (' . self::marks($query->materials) . ')';
+            array_push($params, ...$query->materials);
+        }
+        if ($query->types) {
+            $where[] = 'EXISTS (SELECT 1 FROM product_types t WHERE t.product_id = p.id AND t.type_id IN (' . self::marks($query->types) . '))';
+            array_push($params, ...$query->types);
+        }
+        $from = ' FROM products p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN materials m ON m.id = p.material_id WHERE ' . implode(' AND ', $where);
+        $total = (int) Db::run($this->db, 'SELECT COUNT(*)' . $from, $params)->fetchColumn();
+        $limit = $query->page * ProductQuery::PER_PAGE;
+        $items = Db::run($this->db, 'SELECT p.*' . $from . ' ORDER BY ' . ProductQuery::SORTS[$query->sort][1] . " LIMIT $limit", $params)->fetchAll();
+        return ['items' => $this->withSizes($items), 'total' => $total, 'hasMore' => $total > $limit];
+    }
+
+    private function withSizes(array $products): array
+    {
+        if (!$products) {
+            return [];
+        }
+        $ids = array_column($products, 'id');
+        $sizes = [];
+        foreach (Db::run($this->db, 'SELECT product_id, label FROM product_sizes WHERE product_id IN (' . self::marks($ids) . ') ORDER BY sort', $ids) as $row) {
+            $sizes[$row['product_id']][] = $row['label'];
+        }
+        return array_map(static fn ($p) => $p + ['sizes' => $sizes[$p['id']] ?? []], $products);
+    }
+
+    /** Published products keyed by slug, in the order asked for. */
+    public function bySlugs(array $slugs): array
+    {
+        $slugs = array_values(array_unique(array_filter($slugs, 'is_string')));
+        if (!$slugs) {
+            return [];
+        }
+        $rows = Db::run($this->db, 'SELECT * FROM products WHERE published = 1 AND slug IN (' . self::marks($slugs) . ')', $slugs)->fetchAll();
+        $found = array_column($this->withSizes($rows), null, 'slug');
+        foreach ($found as &$product) {
+            $product['options'] = $this->labels('product_options', (int) $product['id']);
+        }
+        unset($product);
+        $ordered = [];
+        foreach ($slugs as $slug) {
+            if (isset($found[$slug])) {
+                $ordered[$slug] = $found[$slug];
+            }
+        }
+        return $ordered;
+    }
+
+    private function labels(string $table, int $id): array
+    {
+        return Db::run($this->db, "SELECT label FROM $table WHERE product_id = ? ORDER BY sort", [$id])->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /** The product with every detail, published or not. */
+    public function find(int $id): ?array
+    {
+        $p = Db::run($this->db, 'SELECT p.*, c.name AS category_name, c.slug AS category_slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?', [$id])->fetch();
+        if (!$p) {
+            return null;
+        }
+        $p['sizes'] = $this->labels('product_sizes', $id);
+        $p['options'] = $this->labels('product_options', $id);
+        $p['specs'] = Db::run($this->db, 'SELECT label, value FROM product_specs WHERE product_id = ? ORDER BY sort', [$id])->fetchAll();
+        $p['types'] = array_map('intval', Db::run($this->db, 'SELECT type_id FROM product_types WHERE product_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN));
+        $p['related'] = Db::run($this->db, 'SELECT p2.* FROM product_related r JOIN products p2 ON p2.id = r.related_id WHERE r.product_id = ? ORDER BY r.sort', [$id])->fetchAll();
+        return $p;
+    }
+
+    public function findPublished(string $slug): ?array
+    {
+        $id = Db::run($this->db, 'SELECT id FROM products WHERE slug = ? AND published = 1', [$slug])->fetchColumn();
+        if ($id === false) {
+            return null;
+        }
+        $p = $this->find((int) $id);
+        $p['related'] = $this->withSizes(array_values(array_filter($p['related'], static fn ($r) => (bool) $r['published'])));
+        return $p;
+    }
+
+    /** All products for the admin list. */
+    public function adminList(string $q = ''): array
+    {
+        $like = '%' . addcslashes($q, '\\%_') . '%';
+        return Db::run($this->db, 'SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.name LIKE ? OR p.sku LIKE ? ORDER BY p.name', [$like, $like])->fetchAll();
+    }
+
+    /**
+     * $data: every column in COLUMNS plus sizes, options (string lists), specs (list of [label, value]),
+     * related and types (id lists). The slug is set once, so saved links keep working after a rename.
+     */
+    public function save(?int $id, array $data): int
+    {
+        $values = array_map(static fn ($c) => $data[$c], self::COLUMNS);
+        $own = !$this->db->inTransaction();
+        $own && $this->db->beginTransaction();
+        try {
+            if ($id === null) {
+                $columns = implode(', ', self::COLUMNS);
+                Db::run($this->db, "INSERT INTO products (slug, $columns) VALUES (" . self::marks([0, ...self::COLUMNS]) . ')',
+                    [$data['slug'] ?? Slug::unique($this->db, 'products', $data['name']), ...$values]);
+                $id = (int) $this->db->lastInsertId();
+            } else {
+                $set = implode(', ', array_map(static fn ($c) => "$c = ?", self::COLUMNS));
+                Db::run($this->db, "UPDATE products SET $set WHERE id = ?", [...$values, $id]);
+            }
+            foreach (['product_sizes', 'product_options', 'product_specs', 'product_related', 'product_types'] as $table) {
+                Db::run($this->db, "DELETE FROM $table WHERE product_id = ?", [$id]);
+            }
+            foreach (['product_sizes' => 'sizes', 'product_options' => 'options'] as $table => $key) {
+                foreach (array_values($data[$key]) as $sort => $label) {
+                    Db::run($this->db, "INSERT INTO $table (product_id, sort, label) VALUES (?, ?, ?)", [$id, $sort, $label]);
+                }
+            }
+            foreach (array_values($data['specs']) as $sort => [$label, $value]) {
+                Db::run($this->db, 'INSERT INTO product_specs (product_id, sort, label, value) VALUES (?, ?, ?, ?)', [$id, $sort, $label, $value]);
+            }
+            foreach (array_values(array_unique($data['related'])) as $sort => $related) {
+                if ((int) $related !== $id) {
+                    Db::run($this->db, 'INSERT INTO product_related (product_id, related_id, sort) SELECT ?, id, ? FROM products WHERE id = ?', [$id, $sort, $related]);
+                }
+            }
+            foreach (array_unique($data['types']) as $type) {
+                Db::run($this->db, 'INSERT INTO product_types (product_id, type_id) SELECT ?, id FROM types WHERE id = ?', [$id, $type]);
+            }
+            $own && $this->db->commit();
+        } catch (\Throwable $e) {
+            $own && $this->db->rollBack();
+            throw $e;
+        }
+        return $id;
+    }
+
+    public function delete(int $id): void
+    {
+        Db::run($this->db, 'DELETE FROM products WHERE id = ?', [$id]);
+    }
+
+    /** Facet counts over published products. */
+    public function facets(): array
+    {
+        return [
+            'categories' => $this->db->query('SELECT c.id, c.slug, c.name, COUNT(p.id) AS n FROM categories c JOIN products p ON p.category_id = c.id AND p.published = 1 GROUP BY c.id ORDER BY c.sort, c.name')->fetchAll(),
+            'materials' => $this->db->query('SELECT m.id, m.name, COUNT(p.id) AS n FROM materials m JOIN products p ON p.material_id = m.id AND p.published = 1 GROUP BY m.id ORDER BY m.sort, m.name')->fetchAll(),
+            'types' => $this->db->query('SELECT t.id, t.name, COUNT(p.id) AS n FROM types t JOIN product_types pt ON pt.type_id = t.id JOIN products p ON p.id = pt.product_id AND p.published = 1 GROUP BY t.id ORDER BY t.sort, t.name')->fetchAll(),
+        ];
+    }
+
+    public function latest(int $n): array
+    {
+        return array_slice($this->search(new ProductQuery())['items'], 0, $n);
+    }
+}

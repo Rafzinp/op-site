@@ -69,6 +69,24 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return (int) $s->fetchColumn();
     }
 
+    /** Creates a published product; any column in $over replaces the default. */
+    protected function makeProduct(string $name, array $over = []): int
+    {
+        return (new \Oslo\Data\Products($this->db))->save(null, $over + [
+            'name' => $name, 'category_id' => null, 'material_id' => null, 'sku' => null, 'short_description' => '',
+            'price_qar' => '100.00', 'pack_quantity' => null, 'badge' => null, 'image_path' => '/assets/img/cup.jpg', 'published' => 1,
+            'sizes' => [], 'options' => [], 'specs' => [], 'related' => [], 'types' => [],
+        ]);
+    }
+
+    protected function lookup(string $table, string $name): int
+    {
+        $lookups = new \Oslo\Data\Categories($this->db);
+        return $table === 'categories'
+            ? $lookups->save(null, ['name' => $name, 'image_path' => '/assets/img/cup.jpg', 'sort' => 0])
+            : (new \Oslo\Data\Lookups($this->db))->add($table, $name);
+    }
+
     protected function get(string $path, array $query = []): Response
     {
         return $this->app->handle(new Request('GET', $path, $query, server: ['REMOTE_ADDR' => $this->ip]));
