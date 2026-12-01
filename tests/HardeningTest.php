@@ -103,4 +103,9 @@ final class HardeningTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/^\s*Options\b/m', file_get_contents(__DIR__ . "/../$file"), $file);
         }
     }
+
+    public function test_apache_never_serves_dot_files(): void
+    {
+        $this->assertMatchesRegularExpression('/<FilesMatch "\^\\\.">\s+Require all denied\s+<\/FilesMatch>/', file_get_contents(__DIR__ . '/../public/.htaccess'));
+    }
 }

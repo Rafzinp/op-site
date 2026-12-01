@@ -1,5 +1,9 @@
 # no "Options" lines: some hosts forbid them and would answer every request with an error
 DirectoryIndex index.php
+# hidden files such as .htaccess are never sent (this also covers sub-folders)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTPS} !=on
