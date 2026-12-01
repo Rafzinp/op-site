@@ -31,6 +31,12 @@ final class Response
             readfile($this->file);
             return;
         }
+        // with the length known, the browser has the whole reply even while the script keeps working
+        header('Content-Length: ' . strlen($this->body));
         echo $this->body;
+        while (ob_get_level() > 0) {
+            ob_end_flush();
+        }
+        flush();
     }
 }

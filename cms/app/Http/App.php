@@ -7,6 +7,7 @@ use Oslo\Mail\Outbox;
 use Oslo\Mail\Senders;
 use Oslo\Security\AdminAuth;
 use Oslo\Security\Csrf;
+use Oslo\Site\ContactController;
 use Oslo\Security\Session;
 use Oslo\View;
 use PDO;
@@ -49,7 +50,10 @@ final class App
             }
             $token = $request->post['_csrf'] ?? $request->server['HTTP_X_CSRF_TOKEN'] ?? null;
             if (!Csrf::check($this->session, is_string($token) ? $token : null)) {
-                return $this->error($request, 419, 'Your session has expired. Reload the page and try again.');
+                // give a typed contact message back instead of an error page
+                return $request->path === '/contact.html'
+                    ? ContactController::expired($this, $request)
+                    : $this->error($request, 419, 'Your session has expired. Reload the page and try again.');
             }
         }
         $path = rtrim($request->path, '/') ?: '/';
@@ -64,20 +68,32 @@ final class App
             : $match[0]($this, $request, $match[1]);
     }
 
-    /** Queue first, then try to send. A failing mail server never fails the request. */
+    private bool $mailWaiting = false;
+
+    /** Queue now; sending happens after the visitor has the response, so a slow mail server cannot hold it up. */
     public function mail(Message ...$messages): void
     {
         $outbox = new Outbox($this->db);
         foreach ($messages as $message) {
             $outbox->queue($message);
         }
-        $this->flushMail();
+        $this->deferMail();
     }
 
-    public function flushMail(int $limit = 5): void
+    public function deferMail(): void
     {
+        $this->mailWaiting = true;
+    }
+
+    /** Called by index.php once the response is on its way. Anything left over waits for cron. */
+    public function afterResponse(): void
+    {
+        if (!$this->mailWaiting) {
+            return;
+        }
+        $this->mailWaiting = false;
         try {
-            (new Outbox($this->db))->flush(Senders::fromConfig($this->config), $limit);
+            (new Outbox($this->db))->flush(Senders::fromConfig($this->config), 5, 15);
         } catch (\Throwable $e) {
             $this->log($e);
         }

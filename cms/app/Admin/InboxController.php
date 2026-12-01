@@ -18,7 +18,7 @@ final class InboxController
         $r->get('/admin', self::dashboard(...));
         $r->post('/admin/mail/retry', function (App $a) {
             (new Outbox($a->db))->retryFailed();
-            $a->flushMail();
+            $a->deferMail();
             return Page::done($a, 'Trying those emails again.', '/admin');
         });
         $r->get('/admin/quotes', fn (App $a, Request $q) => Page::render($a, 'quotes', [
@@ -59,7 +59,7 @@ final class InboxController
 
     public static function dashboard(App $app): Response
     {
-        $app->flushMail(5);   // the fallback for hosts without cron
+        $app->deferMail();   // the fallback for hosts without cron
         return Page::render($app, 'dashboard', [
             'pending' => (new Quotes($app->db))->countByStatus('Pending'),
             'unread' => (new Messages($app->db))->unreadCount(),

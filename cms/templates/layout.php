@@ -23,6 +23,7 @@
 <?php if ($home): ?><script src="/assets/js/home.js" defer></script><?php endif ?>
 <script src="/assets/js/header.js" defer></script>
 <script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/request-rules.js" defer></script>
 <script src="/assets/js/request-drawer.js" defer></script>
 <?php if (!$home): ?><script src="/assets/js/motion.js" defer></script>
 <script src="/assets/js/catalogue.js" defer></script><?php endif ?>

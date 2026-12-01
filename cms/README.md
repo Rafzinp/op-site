@@ -30,7 +30,7 @@ Five products show different prices on the old pages. They import hidden. Put yo
 
 `bin/migrate` and `bin/import-content` need command-line PHP (SSH or a one-off cron job). A host with neither needs another way to run them.
 
-Without cron, waiting emails are tried again when an admin opens the dashboard. Backups need `mysqldump` and `tar`; if the host lacks them, use its own backup tool. Copy backups off the server.
+Email is sent after the visitor has the reply, with short timeouts. Set up cron anyway: without it, anything that fails or is left over waits until another request or an admin opening the dashboard triggers sending. Backups need `mysqldump` and `tar`; if the host lacks them, use its own backup tool. Copy backups off the server.
 
 ## Restore
 Create an empty database, load `db-*.sql` into it, then unpack `files-*.tar.gz`: `artwork/` goes into `storage/`, `uploads/` into `public/`.

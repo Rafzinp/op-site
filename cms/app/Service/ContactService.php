@@ -73,7 +73,7 @@ final class ContactService
             }
             throw $e;
         }
-        $this->app->flushMail();
+        $this->app->deferMail();
         return $result(303);
     }
 }

@@ -18,12 +18,19 @@ final class Outbox
         return (int) $this->db->lastInsertId();
     }
 
-    /** @return array{sent: int, failed: int} */
-    public function flush(Sender $sender, int $limit = 20): array
+    /**
+     * No new message is started once $budgetSeconds have passed; the rest stay queued.
+     * @return array{sent: int, failed: int}
+     */
+    public function flush(Sender $sender, int $limit = 20, ?int $budgetSeconds = null): array
     {
+        $started = microtime(true);
         $result = ['sent' => 0, 'failed' => 0];
         $ids = $this->db->query('SELECT id FROM email_outbox WHERE ' . self::CLAIMABLE . ' ORDER BY id LIMIT ' . max(1, $limit))->fetchAll(PDO::FETCH_COLUMN);
         foreach ($ids as $id) {
+            if ($budgetSeconds !== null && microtime(true) - $started >= $budgetSeconds) {
+                break;
+            }
             $claim = Db::run($this->db, "UPDATE email_outbox SET status = 'sending', claimed_at = UTC_TIMESTAMP() WHERE id = ? AND " . self::CLAIMABLE, [$id]);
             if ($claim->rowCount() !== 1) {
                 continue;

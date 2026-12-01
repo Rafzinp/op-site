@@ -153,7 +153,7 @@ final class QuoteService
             }
             throw $e;
         }
-        $this->app->flushMail();
+        $this->app->deferMail();
         return self::created($reference);
     }
 }

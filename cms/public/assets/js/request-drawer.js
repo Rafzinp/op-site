@@ -36,7 +36,7 @@
     if (Array.isArray(raw)) items = raw.filter(function (x) {
       return x && typeof x === 'object' && typeof x.id === 'string' && typeof x.qty === 'number' && isFinite(x.qty) && x.qty >= 1;
     }).slice(0, 50).map(function (x) {
-      return { id: x.id, qty: Math.min(999, Math.floor(x.qty)), sel: Array.isArray(x.sel) ? x.sel : [], name: typeof x.name === 'string' ? x.name.slice(0, 120) : '' };
+      return { id: x.id, qty: window.opRules.clamp(x.qty), sel: Array.isArray(x.sel) ? x.sel : [], name: typeof x.name === 'string' ? x.name.slice(0, 120) : '' };
     });
   } catch (e) { items = []; }
   // Runs once the saved list has been checked against the server. Nothing is dropped if the server is unreachable.
@@ -201,11 +201,12 @@
     alert: sv('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>')
   };
 
-  var meta = { key: '', print: false, note: '', lpo: '' };
+  var meta = { key: '', sig: '', print: false, note: '', lpo: '' };
   try {
     var mj = JSON.parse(localStorage.getItem(META) || '{}');
     if (mj && typeof mj === 'object') {
       if (/^[a-f0-9-]{36}$/.test(mj.key)) meta.key = mj.key;
+      if (typeof mj.sig === 'string') meta.sig = mj.sig;
       meta.print = mj.print === true;
       if (typeof mj.note === 'string') meta.note = mj.note.slice(0, 500);
       if (typeof mj.lpo === 'string') meta.lpo = mj.lpo.slice(0, 40);
@@ -218,9 +219,9 @@
     var h = [].map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
     return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   };
-  // One key per list: retries of the same request are stored once.
-  var requestKey = function () { if (!meta.key) { meta.key = uuid(); saveMeta(); } return meta.key; };
-  var resetMeta = function () { meta = { key: '', print: false, note: '', lpo: '' }; saveMeta(); showNote = false; showLpo = false; };
+  // Retries of the same content are stored once; edited content is a new request.
+  var keyFor = function (signature) { var key = window.opRules.keyFor(meta, signature, uuid); saveMeta(); return key; };
+  var resetMeta = function () { meta = { key: '', sig: '', print: false, note: '', lpo: '' }; saveMeta(); showNote = false; showLpo = false; };
 
   var form = { name: '', phone: '', email: '', area: AREAS[0] };
   try {
@@ -241,8 +242,8 @@
   function addItem(id, qty, sel) {
     var p = PRODUCTS[id]; if (!p) return false;
     var ex = items.filter(function (x) { return x.id === id; })[0];
-    if (ex) { ex.qty = Math.min(999, qty ? qty : ex.qty + 1); if (sel) ex.sel = sel; }
-    else { if (items.length >= 50) return false; items.push({ id: id, qty: qty || 1, sel: sel || p.opts.map(function () { return 0; }), name: p.name }); }
+    if (ex) { ex.qty = window.opRules.clamp(qty ? qty : ex.qty + 1); if (sel) ex.sel = sel; }
+    else { if (items.length >= 50) return false; items.push({ id: id, qty: window.opRules.clamp(qty || 1), sel: sel || p.opts.map(function () { return 0; }), name: p.name }); }
     save(); return true;
   }
   var cartons = function () { return items.reduce(function (s, i) { return s + i.qty; }, 0); };
@@ -361,9 +362,11 @@
       var p = PRODUCTS[it.id], pick = function (label) { var out = ''; p.opts.forEach(function (g, gi) { if (g[0] === label) out = g[1][it.sel[gi]] || ''; }); return out; };
       return { slug: it.id, quantity: it.qty, size: pick('Size'), option: pick('Lid') };
     });
-    var fields = { source: 'drawer', submission_key: requestKey(), name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), area: form.area,
+    var fields = { source: 'drawer', name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), area: form.area,
       note: meta.note, lpo: meta.lpo, custom_printing: meta.print ? '1' : '0', items: JSON.stringify(lines), started_at: metaTag('form-stamp'),
       website: (document.getElementById('rq-website') || {}).value || '' };
+    var signature = JSON.stringify(Object.keys(fields).filter(function (k) { return k !== 'started_at' && k !== 'website'; }).map(function (k) { return fields[k]; }));
+    fields.submission_key = keyFor(signature);
     Object.keys(fields).forEach(function (k) { data.append(k, fields[k]); });
     return data;
   }
@@ -371,7 +374,8 @@
     var body = payload();
     failure = ''; gone = []; busy = true; viewRequest(); box.setAttribute('tabindex', '-1'); box.focus({ preventScroll: true });
     var abort = window.AbortController ? new AbortController() : null, timer = abort && setTimeout(function () { abort.abort(); }, 30000);
-    fetch(ROOT + 'api/quote', { method: 'POST', body: body, headers: { 'X-CSRF-Token': metaTag('csrf-token'), Accept: 'application/json' }, signal: abort ? abort.signal : undefined })
+    window.opRules.send(window.fetch.bind(window), ROOT, 'api/quote', { method: 'POST', body: body, headers: { Accept: 'application/json' }, signal: abort ? abort.signal : undefined },
+      metaTag('csrf-token'), function (t) { document.querySelector('meta[name="csrf-token"]').content = t; })
       .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
       .then(function (res) {
         busy = false;
@@ -424,13 +428,13 @@
       case 'tab-request': return rerender(viewRequest, t);
       case 'tab-wish': return rerender(viewWishlist, t);
       case 'dec': cur.qty = Math.max(1, cur.qty - 1); return rerender(viewProduct, t);
-      case 'inc': cur.qty = Math.min(999, cur.qty + 1); return rerender(viewProduct, t);
+      case 'inc': cur.qty = window.opRules.clamp(cur.qty + 1); return rerender(viewProduct, t);
       case 'add':   // product step -> request
         var ex = inRequest(cur.id);
         if (ex) { ex.qty = cur.qty; ex.sel = cur.sel; } else items.push({ id: cur.id, qty: cur.qty, sel: cur.sel });
         save(); errs = null; return rerender(viewRequest, t);
       case 'idec': items[i].qty = Math.max(1, items[i].qty - 1); save(); return rerender(viewRequest, t);
-      case 'iinc': items[i].qty = Math.min(999, items[i].qty + 1); save(); return rerender(viewRequest, t);
+      case 'iinc': items[i].qty = window.opRules.clamp(items[i].qty + 1); save(); return rerender(viewRequest, t);
       case 'rm': items.splice(i, 1); save(); return rerender(viewRequest, t);
       case 'pr-add': meta.print = true; saveMeta(); return rerender(viewRequest, t);
       case 'pr-undo': meta.print = false; saveMeta(); return rerender(viewRequest, t);
@@ -505,12 +509,13 @@
   // For the quote page: the checked list with names, plus the key and any products that were dropped.
   window.opRequest.lines = function () {
     return sync().then(function () {
-      return { key: items.length ? requestKey() : '', removed: gone.slice(), lines: items.map(function (it) {
+      return { removed: gone.slice(), lines: items.map(function (it) {
         var p = PRODUCTS[it.id], pick = function (label) { var out = ''; p.opts.forEach(function (g, gi) { if (g[0] === label) out = g[1][it.sel[gi]] || ''; }); return out; };
         return { slug: it.id, name: p.name, image: ROOT + p.img, quantity: it.qty, size: pick('Size'), option: pick('Lid') };
       }) };
     });
   };
+  window.opRequest.keyFor = keyFor;
   window.opRequest.drop = function (slugs) { items = items.filter(function (i) { if (slugs.indexOf(i.id) < 0) return true; delete PRODUCTS[i.id]; return false; }); save(); };
   window.opRequest.clear = function () { items = []; save(); };
 

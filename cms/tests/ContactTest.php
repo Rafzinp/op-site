@@ -57,6 +57,7 @@ final class ContactTest extends TestCase
     {
         file_put_contents($this->tmp . '/storage/mail', 'x');
         $this->assertSame(303, $this->send()->status);
+        $this->app->afterResponse();
         $this->assertSame(1, $this->count_('SELECT COUNT(*) FROM contact_messages'));
     }
 

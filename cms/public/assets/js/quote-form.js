@@ -3,12 +3,10 @@
   var form = document.getElementById('quote-form');
   if (!form) return;
   var panel = form.querySelector('[data-lines]'), error = form.querySelector('[data-form-error]'), button = form.querySelector('[type=submit]');
-  var key = '', lines = [], removed = [], loaded = false, busy = false;
+  var lines = [], removed = [], loaded = false, busy = false;
   var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ''; };
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   var say = function (text) { error.textContent = text; error.hidden = !text; if (text) error.scrollIntoView({ block: 'nearest' }); };
-  var uuid = function () { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); };
-  var ownKey = uuid();   // used when the list is empty and only a note is sent
 
   function draw() {
     panel.textContent = '';
@@ -31,7 +29,7 @@
   }
   function refresh() {
     return window.opRequest.lines().then(function (r) {
-      key = r.key; lines = r.lines; removed = removed.concat(r.removed.filter(function (n) { return removed.indexOf(n) < 0; })); loaded = true; draw();
+      lines = r.lines; removed = removed.concat(r.removed.filter(function (n) { return removed.indexOf(n) < 0; })); loaded = true; draw();
     }, function () { loaded = false; panel.textContent = ''; panel.appendChild(el('p', 'form-error', 'We could not load your list. Reload the page to try again; nothing has been lost.')); });
   }
   form.elements.artwork.addEventListener('change', function () { var f = this.files[0]; form.querySelector('[data-file-name]').textContent = f ? ' ' + f.name : ''; });
@@ -44,12 +42,16 @@
     var file = form.elements.artwork.files[0];
     if (file && file.size > 20 * 1024 * 1024) return say('That file is too large. The limit is 20 MB.');
     var data = new FormData(form);
-    data.append('submission_key', key || ownKey);
+    var chosen = JSON.stringify(lines.map(function (l) { return { slug: l.slug, quantity: l.quantity, size: l.size, option: l.option }; }));
+    var signature = JSON.stringify([chosen, ['name', 'company', 'email', 'phone', 'area', 'needed_by', 'note'].map(function (n) { return form.elements[n].value; }),
+      file ? [file.name, file.size, file.lastModified] : null]);
+    data.append('submission_key', window.opRequest.keyFor(signature));
     data.append('started_at', meta('form-stamp'));
-    data.append('items', JSON.stringify(lines.map(function (l) { return { slug: l.slug, quantity: l.quantity, size: l.size, option: l.option }; })));
+    data.append('items', chosen);
     busy = true; button.disabled = true; say('');
     var label = button.textContent; button.textContent = 'Sending…';
-    fetch('/api/quote', { method: 'POST', body: data, headers: { 'X-CSRF-Token': meta('csrf-token'), Accept: 'application/json' } })
+    window.opRules.send(window.fetch.bind(window), '/', 'api/quote', { method: 'POST', body: data, headers: { Accept: 'application/json' } },
+      meta('csrf-token'), function (t) { document.querySelector('meta[name="csrf-token"]').content = t; })
       .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
       .then(function (res) {
         if (res.status === 201) {

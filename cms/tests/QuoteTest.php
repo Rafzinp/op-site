@@ -112,6 +112,7 @@ final class QuoteTest extends TestCase
     {
         file_put_contents($this->tmp . '/storage/mail', 'a file where the mail folder should be');
         $this->assertSame(201, $this->submit()->status);
+        $this->app->afterResponse();
         $this->assertSame(1, $this->count_('SELECT COUNT(*) FROM quote_requests'));
         $this->assertSame(2, $this->count_("SELECT COUNT(*) FROM email_outbox WHERE status = 'pending'"));
     }

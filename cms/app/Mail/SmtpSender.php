@@ -8,18 +8,26 @@ final class SmtpSender implements Sender
 {
     public function __construct(private Config $config) {}
 
-    public function send(Message $message): void
+    /** Short timeouts: an unreachable mail server must not tie up the site. */
+    public function mailer(): PHPMailer
     {
         $mail = new PHPMailer(true);
         $mail->isSMTP();
         $mail->Host = (string) $this->config->get('mail.host');
         $mail->Port = (int) $this->config->get('mail.port', 587);
-        $mail->SMTPAuth = $this->config->get('mail.user') !== '';
+        $mail->SMTPAuth = (string) $this->config->get('mail.user') !== '';
         $mail->Username = (string) $this->config->get('mail.user');
         $mail->Password = (string) $this->config->get('mail.password');
         $mail->SMTPSecure = (string) $this->config->get('mail.encryption', 'tls');
-        $mail->Timeout = 10;
+        $mail->Timeout = 5;
+        $mail->getSMTPInstance()->Timelimit = 10;
         $mail->CharSet = 'UTF-8';
+        return $mail;
+    }
+
+    public function send(Message $message): void
+    {
+        $mail = $this->mailer();
         $mail->setFrom((string) $this->config->get('mail.from'), (string) $this->config->get('mail.from_name', 'oslopack'));
         $mail->addAddress($message->to);
         if ($message->replyTo) {

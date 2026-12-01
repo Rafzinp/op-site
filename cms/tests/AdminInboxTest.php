@@ -104,8 +104,10 @@ final class AdminInboxTest extends TestCase
         $this->db->exec("INSERT INTO email_outbox (recipient, subject, body, status, attempts) VALUES ('b@example.test', 'Two', 'y', 'failed', 5)");
         $body = $this->get('/admin')->body;
         $this->assertStringContainsString('<b data-failed>1</b>', $body);
+        $this->app->afterResponse();
         $this->assertSame(1, $this->count_("SELECT COUNT(*) FROM email_outbox WHERE status = 'sent'"));
         $this->assertSame(303, $this->post('/admin/mail/retry')->status);
+        $this->app->afterResponse();
         $this->assertSame(2, $this->count_("SELECT COUNT(*) FROM email_outbox WHERE status = 'sent'"));
     }
 }
