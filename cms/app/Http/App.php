@@ -2,6 +2,7 @@
 namespace Oslo\Http;
 
 use Oslo\Config;
+use Oslo\Security\Csrf;
 use Oslo\Security\Session;
 use Oslo\View;
 use PDO;
@@ -37,10 +38,26 @@ final class App
 
     private function dispatch(Request $request): Response
     {
+        if ($request->method === 'POST') {
+            // PHP empties $_POST when the body exceeds post_max_size: say so instead of blaming the token
+            if ((int) ($request->server['CONTENT_LENGTH'] ?? 0) > self::bytes(ini_get('post_max_size')) && !$request->post && !$request->files) {
+                return $this->error($request, 413, 'That upload is too large. Files can be up to 20 MB.');
+            }
+            $token = $request->post['_csrf'] ?? $request->server['HTTP_X_CSRF_TOKEN'] ?? null;
+            if (!Csrf::check($this->session, is_string($token) ? $token : null)) {
+                return $this->error($request, 419, 'Your session has expired. Reload the page and try again.');
+            }
+        }
         $match = $this->router->match($request->method, $request->path);
         return $match === null
             ? $this->error($request, 404, 'Page not found.')
             : $match[0]($this, $request, $match[1]);
+    }
+
+    private static function bytes(string $v): int
+    {
+        $n = (int) $v;
+        return match (strtoupper(substr(trim($v), -1))) { 'G' => $n << 30, 'M' => $n << 20, 'K' => $n << 10, default => $n };
     }
 
     public function error(Request $request, int $status, string $message): Response
