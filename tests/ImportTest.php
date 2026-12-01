@@ -7,7 +7,7 @@ use Oslo\Uploads\ImageStore;
 
 final class ImportTest extends TestCase
 {
-    private const ROOT = __DIR__ . '/../..';
+    private const ROOT = __DIR__ . '/../backup/static-v1';
 
     private function importer(): CatalogueImporter
     {

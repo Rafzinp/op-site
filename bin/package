@@ -2,8 +2,8 @@
 # Builds build/oslopack-r1.zip: production libraries only, minified public CSS and JS, no config, data or tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ESBUILD="$PWD/../node_modules/.bin/esbuild"
-[ -x "$ESBUILD" ] || { echo "Run 'npm install' in the repository root first." >&2; exit 1; }
+ESBUILD="$PWD/node_modules/.bin/esbuild"
+[ -x "$ESBUILD" ] || { echo "Run 'npm install' first." >&2; exit 1; }
 OUT="$PWD/build/oslopack"
 rm -rf build && mkdir -p "$OUT/storage" "$OUT/public/uploads"
 cp -R app templates database bin composer.json composer.lock config.example.php README.md "$OUT/"

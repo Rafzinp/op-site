@@ -8,7 +8,7 @@ import { minify } from 'html-minifier-terser';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 // v2/ is a design draft whose images point at a local design server, so it is not deployed.
-const SKIP = new Set(['node_modules', 'dist', 'scripts', 'v2', 'cms', 'docs', '.git']);
+const SKIP = new Set(['node_modules', 'dist', 'scripts', 'v2', '.git']);
 
 async function walk(dir) {
   const out = [];

@@ -112,7 +112,7 @@ final class PublicCatalogueTest extends TestCase
     public function test_every_template_slug_exists_after_import(): void
     {
         $importer = new CatalogueImporter($this->db, new ImageStore($this->tmp . '/public'));
-        $scan = $importer->scan(__DIR__ . '/../..');
+        $scan = $importer->scan(__DIR__ . '/../backup/static-v1');
         $used = [];
         foreach (glob(__DIR__ . '/../templates/site/*.php') as $file) {
             preg_match_all("/'slugs' => \[([^\]]+)\]/", file_get_contents($file), $lists);
