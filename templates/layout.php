@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e($description ?? '') ?>">
-<meta name="csrf-token" content="<?= e(\Oslo\Security\Csrf::token($app->session)) ?>">
+<meta name="csrf-token" content=""><?php /* filled by a script just before sending, so browsing needs no session */ ?>
 <meta name="form-stamp" content="<?= e(\Oslo\Security\FormGuard::stamp($app->config)) ?>">
 <link rel="icon" href="/assets/img/oslopack-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

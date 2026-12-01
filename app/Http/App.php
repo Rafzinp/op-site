@@ -15,6 +15,8 @@ use PDO;
 final class App
 {
     public Router $router;
+    /** Replaced in tests to move time forward. */
+    public ?\Closure $clock = null;
     public View $view;
 
     public function __construct(public readonly Config $config, public readonly PDO $db, public readonly Session $session)
@@ -23,6 +25,11 @@ final class App
         $this->view = new View(dirname(__DIR__, 2) . '/templates');
         $this->view->share('app', $this);
         require dirname(__DIR__) . '/routes.php';
+    }
+
+    public function time(): int
+    {
+        return $this->clock ? ($this->clock)() : time();
     }
 
     public function handle(Request $request): Response
@@ -50,6 +57,12 @@ final class App
             }
             $token = $request->post['_csrf'] ?? $request->server['HTTP_X_CSRF_TOKEN'] ?? null;
             if (!Csrf::check($this->session, is_string($token) ? $token : null)) {
+                // an admin whose session has gone is sent to sign in, not to an error page
+                if (str_starts_with($request->path, '/admin') && (new AdminAuth($this))->user() === null
+                    && !in_array($request->path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup'], true)) {
+                    $this->session->set('flash', 'Your session ended, so nothing was changed. Sign in and try again.');
+                    return Response::redirect('/admin/login', 303);
+                }
                 // give a typed contact message back instead of an error page
                 return $request->path === '/contact.html'
                     ? ContactController::expired($this, $request)

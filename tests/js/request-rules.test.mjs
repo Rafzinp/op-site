@@ -39,3 +39,10 @@ test('a second refusal is returned, not retried again', async () => {
   assert.equal(result.status, 419);
   assert.equal(answers.length, 0);
 });
+
+test('with no token yet, one is fetched before the first send', async () => {
+  const seen = [], answers = [reply(200, { token: 'first' }), reply(201)];
+  const result = await rules.send(async (url, options = {}) => { seen.push([url, options.headers?.['X-CSRF-Token']]); return answers.shift(); }, '/', 'api/quote', { headers: {} }, '', () => {});
+  assert.equal(result.status, 201);
+  assert.deepEqual(seen, [['/api/token', undefined], ['/api/quote', 'first']]);
+});

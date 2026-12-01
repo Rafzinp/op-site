@@ -86,7 +86,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     protected function actingAsAdmin(string $email = 'admin@example.test'): array
     {
         $id = $this->makeAdmin($email);
-        $this->session->set('admin_id', $id);
+        (new \Oslo\Security\AdminAuth($this->app))->establish((new \Oslo\Data\Admins($this->db))->find($id));
         return ['id' => $id, 'email' => $email];
     }
 

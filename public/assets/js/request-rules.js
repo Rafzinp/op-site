@@ -17,11 +17,12 @@
         options.headers['X-CSRF-Token'] = current;
         return fetcher(base + path, Object.assign({}, options, { headers: Object.assign({}, options.headers) }));
       };
-      return attempt(token).then(function (first) {
-        if (first.status !== 419) return first;
+      var renew = function () {
         return fetcher(base + 'api/token').then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('token')); })
           .then(function (d) { keep(d.token); return attempt(d.token); });
-      });
+      };
+      if (!token) return renew();
+      return attempt(token).then(function (first) { return first.status === 419 ? renew() : first; });
     }
   };
   if (typeof module === 'object' && module.exports) module.exports = rules;

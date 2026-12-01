@@ -1,0 +1,1 @@
+ALTER TABLE admin_users ADD COLUMN session_version INT UNSIGNED NOT NULL DEFAULT 1;

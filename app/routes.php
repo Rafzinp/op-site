@@ -5,6 +5,7 @@ use Oslo\Admin;
 
 Admin\AuthController::routes($this);
 Admin\UsersController::routes($this);
+Admin\AccountController::routes($this);
 Admin\SettingsController::routes($this);
 Admin\CategoriesController::routes($this);
 Admin\ProductsController::routes($this);

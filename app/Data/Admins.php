@@ -42,11 +42,18 @@ final class Admins
 
     public function setPassword(int $id, string $password): void
     {
-        Db::run($this->db, 'UPDATE admin_users SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $id]);
+        Db::run($this->db, 'UPDATE admin_users SET password_hash = ?, session_version = session_version + 1 WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $id]);
     }
 
     public function setActive(int $id, bool $active): void
     {
-        Db::run($this->db, 'UPDATE admin_users SET active = ? WHERE id = ?', [(int) $active, $id]);
+        // disabling also ends every session, so enabling again does not revive an old one
+        Db::run($this->db, 'UPDATE admin_users SET active = ?, session_version = session_version + ? WHERE id = ?', [(int) $active, (int) !$active, $id]);
+    }
+
+    /** Ends every session of this user. */
+    public function bumpVersion(int $id): void
+    {
+        Db::run($this->db, 'UPDATE admin_users SET session_version = session_version + 1 WHERE id = ?', [$id]);
     }
 }
