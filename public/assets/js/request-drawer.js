@@ -46,7 +46,10 @@
       if (synced) return;
       synced = true;
       items = items.filter(function (it) {
-        if (!has(it.id)) { gone.push(it.name || it.id); return false; }
+        if (!has(it.id)) {
+          var old = {}; try { old = JSON.parse(localStorage.getItem(KEY + '-defs') || '{}') || {}; } catch (e) {}
+          gone.push(window.opRules.nameFor(it.id, it.name, old)); return false;
+        }
         it.name = PRODUCTS[it.id].name;
         it.sel = PRODUCTS[it.id].opts.map(function (g, gi) { var v = it.sel[gi]; return typeof v === 'number' && v >= 0 && v < g[1].length ? v : 0; });
         return true;
@@ -232,7 +235,7 @@
       if (typeof cj.email === 'string') form.email = cj.email.slice(0, 190);
     }
   } catch (e) {}
-  var failure = '', tab = 'request', errs = null, busy = false, sent = null, copied = false, showNote = !!meta.note, showLpo = !!meta.lpo;
+  var notAdded = [], failure = '', tab = 'request', errs = null, busy = false, sent = null, copied = false, showNote = !!meta.note, showLpo = !!meta.lpo;
 
   var readWish = function () { try { var r = JSON.parse(localStorage.getItem(WISHKEY) || '[]'); return Array.isArray(r) ? r.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } };
   var writeWish = function (a) { try { localStorage.setItem(WISHKEY, JSON.stringify(a)); } catch (e) {} };
@@ -280,11 +283,12 @@
   // ---- request (also used, read-only, while sending)
   function viewRequest() {
     tab = 'request';
-    if (!items.length && !gone.length) return viewEmpty();
+    if (!items.length && !gone.length && !notAdded.length) return viewEmpty();
     var n = cartons(), left = Math.max(0, FREE_AT - n), unlocked = left === 0, pct = Math.min(100, Math.round(n / FREE_AT * 100)), d = busy ? ' disabled' : '';
     var banner = '';
     var ban = function (title, text) { return '<div class="rq-ban" role="alert">' + IC.alert + '<div><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div></div>'; };
     if (gone.length) banner += ban('No longer available', gone.join(', ') + (gone.length > 1 ? ' were' : ' was') + ' removed from your list.');
+    if (notAdded.length) banner += ban('Some items were not added', 'Not available at the moment: ' + notAdded.join(', ') + '.');
     if (failure) banner += ban('Your request was not sent', failure + ' Your list and details are still here.');
     else if (errs && (errs.name || errs.phone || errs.email)) {
       var missing = [errs.name ? 'your name' : '', errs.phone ? 'a WhatsApp number' : '', errs.email ? 'a valid email (or leave it empty)' : ''].filter(Boolean);
@@ -467,7 +471,7 @@
   function ready(ids, from, run) {
     sync().then(function () { return load(ids); }).then(run, function () { problem(from); });
   }
-  function show(view, from) { if (busy) return open(from); sent = null; errs = null; failure = ''; view(); open(from); }
+  function show(view, from) { if (busy) return open(from); sent = null; errs = null; failure = ''; notAdded = []; view(); open(from); }
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-add]');
@@ -502,7 +506,12 @@
   };
   window.opRequest.addMany = function (ids, from) {
     if (busy) return;
-    ready(ids, from, function () { ids.forEach(function (id) { if (has(id) && !inRequest(id)) addItem(id); }); show(viewRequest, from); });
+    ready(ids, from, function () {
+      ids.forEach(function (id) { if (has(id) && !inRequest(id)) addItem(id); });
+      show(viewRequest, from);
+      var left = window.opRules.missing(ids, has);
+      if (left.length) { notAdded = left; viewRequest(); }
+    });
   };
   window.opRequest.open = function (which, from) { ready([], from, function () { show(which === 'wish' ? viewWishlist : viewRequest, from); }); };
   window.opRequest.items = function () { return items.map(function (i) { return { id: i.id, qty: i.qty, sel: i.sel.slice() }; }); };

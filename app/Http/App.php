@@ -44,7 +44,13 @@ final class App
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            // inline styles remain in the page markup; all scripts are files on this site
+            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                . "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         ];
+        if (str_starts_with((string) $this->config->get('app.url'), 'https://')) {
+            $response->headers += ['Strict-Transport-Security' => 'max-age=31536000'];
+        }
         return $response;
     }
 
@@ -53,7 +59,8 @@ final class App
         if ($request->method === 'POST') {
             // PHP empties $_POST when the body exceeds post_max_size: say so instead of blaming the token
             if ((int) ($request->server['CONTENT_LENGTH'] ?? 0) > self::bytes(ini_get('post_max_size')) && !$request->post && !$request->files) {
-                return $this->error($request, 413, 'That upload is too large. Files can be up to 20 MB.');
+                $limit = str_starts_with($request->path, '/admin') ? 'Images can be up to 8 MB.' : 'Files can be up to 20 MB.';
+                return $this->error($request, 413, "That upload is too large. $limit");
             }
             $token = $request->post['_csrf'] ?? $request->server['HTTP_X_CSRF_TOKEN'] ?? null;
             if (!Csrf::check($this->session, is_string($token) ? $token : null)) {
@@ -137,6 +144,11 @@ final class App
         if (!is_dir($dir)) {
             mkdir($dir, 0700, true);
         }
-        error_log(sprintf("[%s] %s: %s in %s:%d\n", gmdate('c'), $e::class, $e->getMessage(), $e->getFile(), $e->getLine()), 3, $dir . '/app.log');
+        $file = $dir . '/app.log';
+        if (is_file($file) && filesize($file) > 5 * 1024 * 1024) {
+            rename($file, "$file.1");   // keeps one older file
+        }
+        clearstatcache(true, $file);
+        error_log(sprintf("[%s] %s: %s in %s:%d\n", gmdate('c'), $e::class, $e->getMessage(), $e->getFile(), $e->getLine()), 3, $file);
     }
 }

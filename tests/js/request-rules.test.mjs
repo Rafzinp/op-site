@@ -46,3 +46,13 @@ test('with no token yet, one is fetched before the first send', async () => {
   assert.equal(result.status, 201);
   assert.deepEqual(seen, [['/api/token', undefined], ['/api/quote', 'first']]);
 });
+
+test('products saved by the old site are still named when they are removed', () => {
+  const old = { 'my-card': { name: 'My card product' } };
+  assert.deepEqual(['cup', 'my-card', 'unknown-one'].map((id) => rules.nameFor(id, '', old)), ['Paper cup 8 oz', 'My card product', 'unknown one']);
+  assert.equal(rules.nameFor('cup', 'Saved name', old), 'Saved name');
+});
+
+test('products that could not be added are named', () => {
+  assert.deepEqual(rules.missing(['a-lid', 'cup', 'b'], (id) => id === 'b'), ['a lid', 'Paper cup 8 oz']);
+});

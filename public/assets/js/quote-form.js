@@ -5,6 +5,7 @@
   var panel = form.querySelector('[data-lines]'), error = form.querySelector('[data-form-error]'), button = form.querySelector('[type=submit]');
   var lines = [], removed = [], loaded = false, busy = false;
   var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ''; };
+  button.disabled = false;   // without this script the button stays off, so nothing is posted as a plain page form
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   var say = function (text) { error.textContent = text; error.hidden = !text; if (text) error.scrollIntoView({ block: 'nearest' }); };
 

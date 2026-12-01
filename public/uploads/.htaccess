@@ -1,5 +1,4 @@
 # uploaded files are data: never run them
-Options -Indexes -ExecCGI
 <FilesMatch "\.(php|phtml|phar|php\d|pl|py|cgi|sh)$">
   Require all denied
 </FilesMatch>

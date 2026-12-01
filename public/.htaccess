@@ -1,4 +1,5 @@
-Options -Indexes -MultiViews
+# no "Options" lines: some hosts forbid them and would answer every request with an error
+DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTPS} !=on

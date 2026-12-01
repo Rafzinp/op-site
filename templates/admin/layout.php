@@ -20,5 +20,5 @@
 <?= $content ?>
 </main>
 <?php if ($user): ?></div><?php endif ?>
-<script>document.addEventListener('submit',function(e){var m=e.target.dataset.confirm;if(m&&!confirm(m))e.preventDefault()})</script>
+<script src="/assets/js/admin.js"></script>
 </body></html>

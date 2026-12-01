@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . '/../vendor/autoload.php';
 
+$configFile = getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php';
+
 use Oslo\Config;
 use Oslo\Db;
 use Oslo\Http\App;
@@ -16,9 +18,28 @@ if (PHP_SAPI === 'cli-server') {
 }
 
 ini_set('display_errors', '0');
-$config = Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
+
+/** A plain page for the visitor; the reason goes to the error log only. */
+$unavailable = static function (string $reason): never {
+    error_log('oslopack cannot start: ' . $reason);
+    http_response_code(503);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Retry-After: 300');
+    echo '<!doctype html><meta charset="utf-8"><title>oslopack</title><p style="font:18px system-ui;margin:15vh auto;max-width:28rem;padding:0 1rem">The site is temporarily unavailable. Please try again shortly.</p>';
+    exit;
+};
+try {
+    $config = Config::load($configFile);
+    if ($problems = $config->problems()) {
+        $unavailable(implode('; ', $problems));
+    }
+    $db = Db::connect($config);
+} catch (\Throwable $e) {
+    // a database error message can contain the user name, so only its type and code are logged
+    $unavailable($e instanceof \PDOException ? 'database connection failed (code ' . $e->getCode() . ')' : $e->getMessage());
+}
 $secure = str_starts_with((string) $config->get('app.url'), 'https://');
-$app = new App($config, Db::connect($config), new NativeSession($secure, $config->get('app.storage') . '/sessions'));
+$app = new App($config, $db, new NativeSession($secure, $config->get('app.storage') . '/sessions'));
 $response = $app->handle(Request::fromGlobals());
 ignore_user_abort(true);
 if (session_status() === PHP_SESSION_ACTIVE) {
