@@ -58,7 +58,8 @@ CONF
 running() {
   [ -f "$1" ] || return 1
   local pid
-  pid="$(cat "$1")"
+  # a process removes its own pid file as it exits, so the file can vanish between these two lines
+  pid="$(cat "$1" 2>/dev/null)" || return 1
   kill -0 "$pid" 2>/dev/null && ps -p "$pid" -o command= | grep -qF "$RUN/"
 }
 
