@@ -4,7 +4,7 @@
 #   bin/local-server start | stop | status
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DIR="$ROOT/deployments/local"
+DIR="${OSLO_LOCAL_DIR:-$ROOT/deployments/local}"
 RUN="$DIR/run"
 APP="$DIR/oslopack-app"
 WEB="$DIR/public_html"
@@ -54,7 +54,25 @@ php_admin_value[error_log] = $RUN/php-error.log
 CONF
 }
 
-running() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
+# A pid file left by a crash or reboot can name an unrelated process, so the process must also mention our run folder.
+running() {
+  [ -f "$1" ] || return 1
+  local pid
+  pid="$(cat "$1")"
+  kill -0 "$pid" 2>/dev/null && ps -p "$pid" -o command= | grep -qF "$RUN/"
+}
+
+stop_one() {
+  if running "$1"; then
+    kill "$(cat "$1")"
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+      running "$1" || break
+      sleep 0.5
+    done
+    if running "$1"; then echo "Still stopping: $1" >&2; return 1; fi
+  fi
+  rm -f "$1"
+}
 
 case "${1:-status}" in
   deploy)
@@ -73,7 +91,8 @@ case "${1:-status}" in
     echo "Running at http://localhost:$PORT"
     ;;
   stop)
-    for pid in "$RUN/httpd.pid" "$RUN/php-fpm.pid"; do running "$pid" && kill "$(cat "$pid")" || true; done
+    stop_one "$RUN/httpd.pid"
+    stop_one "$RUN/php-fpm.pid"
     echo "Stopped."
     ;;
   status)

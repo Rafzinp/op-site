@@ -1,6 +1,6 @@
 #!/usr/bin/env php
 <?php
-// cron: */5 * * * * php /path/to/cms/bin/send-mail
+// cron: */5 * * * * php /path/to/oslopack-app/bin/send-mail
 require __DIR__ . '/../vendor/autoload.php';
 $config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
 $result = (new Oslo\Mail\Outbox(Oslo\Db::connect($config)))->flush(Oslo\Mail\Senders::fromConfig($config), 50);

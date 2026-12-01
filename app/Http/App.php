@@ -81,6 +81,9 @@ final class App
         if (($path === '/admin' || str_starts_with($path, '/admin/'))
             && !in_array($path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup', '/admin/setup/database', '/admin/setup/import'], true)
             && (new AdminAuth($this))->user() === null) {
+            if ($request->method === 'POST') {
+                $this->session->set('flash', 'Your session ended, so nothing was changed. Sign in and try again.');
+            }
             return Response::redirect('/admin/login');
         }
         $match = $this->router->match($request->method, $request->path);
