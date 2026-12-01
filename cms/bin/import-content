@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+// usage: bin/import-content /path/to/old/static/site
+require __DIR__ . '/../vendor/autoload.php';
+$root = rtrim($argv[1] ?? '', '/');
+if (!is_file("$root/products.html")) {
+    fwrite(STDERR, "usage: bin/import-content /path/to/old/static/site\n");
+    exit(1);
+}
+$config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
+$importer = new Oslo\Import\CatalogueImporter(Oslo\Db::connect($config), new Oslo\Uploads\ImageStore($config->get('app.public')));
+$choices = json_decode(file_get_contents(__DIR__ . '/../database/seed/price-choices.json'), true, 512, JSON_THROW_ON_ERROR);
+$scan = $importer->scan($root);
+$result = $importer->import($scan, $choices);
+echo "Imported {$result['imported']} new products.\n";
+if ($result['hidden']) {
+    echo "Hidden until a price is chosen in database/seed/price-choices.json (then run this again):\n";
+    foreach ($result['hidden'] as $slug) {
+        echo "  $slug: " . implode(' or ', array_map(static fn ($p) => $p === null ? 'on request' : "QAR $p", $scan['conflicts'][$slug])) . "\n";
+    }
+}
