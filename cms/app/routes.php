@@ -5,4 +5,6 @@ use Oslo\Admin;
 
 Admin\AuthController::routes($this);
 Admin\UsersController::routes($this);
+Admin\SettingsController::routes($this);
+\Oslo\Site\PageController::routes($this);
 $this->router->get('/admin', fn ($app) => Admin\Page::render($app, 'dashboard', [], 'Dashboard'));

@@ -31,4 +31,10 @@ final class View
         }
         return ob_get_clean();
     }
+
+    /** A public page inside the shared layout. */
+    public function page(string $template, array $data, array $meta): string
+    {
+        return $this->render('layout', $meta + ['content' => $this->render($template, $data)]);
+    }
 }

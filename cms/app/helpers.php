@@ -20,3 +20,9 @@ function csrf_field(\Oslo\Http\App $app): string
 {
     return '<input type="hidden" name="_csrf" value="' . e(\Oslo\Security\Csrf::token($app->session)) . '">';
 }
+
+/** "+974 7018 8064" -> "+97470188064" for tel: links. */
+function tel(string $number): string
+{
+    return preg_replace('/[^0-9+]/', '', $number);
+}

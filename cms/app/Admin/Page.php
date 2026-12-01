@@ -10,7 +10,8 @@ final class Page
     /** Sidebar, in the approved grouping. An item is listed only once its screen exists. */
     public const MENU = [
         'Overview' => ['/admin' => 'Dashboard'],
-        'Administration' => ['/admin/users' => 'Users'],
+        'Appearance' => ['/admin/announcement' => 'Header & announcement'],
+        'Administration' => ['/admin/users' => 'Users', '/admin/business' => 'Business settings'],
     ];
 
     public static function render(App $app, string $template, array $data, string $title, int $status = 200): Response

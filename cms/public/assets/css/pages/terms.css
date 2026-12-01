@@ -1,0 +1,6 @@
+body{max-width:1280px;margin:0 auto;color:var(--ink);background:#fff}
+.pad{padding:0 82px}
+.toc a{display:block;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}.toc a.a,.toc a:hover{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
+.pol h3{margin-top:44px;scroll-margin-top:20px}.pol h3:first-child{margin-top:0}
+.pol p{font-size:15px;line-height:1.75;color:var(--ink);margin-top:14px}.pol ul{margin:14px 0 0 20px;font-size:15px;line-height:1.8;color:var(--ink)}
+@media(max-width:1000px){.pad{padding:0 24px}}
