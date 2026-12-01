@@ -1,0 +1,7 @@
+/vendor/
+/config.php
+/storage/*
+/public/uploads/*
+!/public/uploads/.htaccess
+/build/
+/.phpunit.cache/

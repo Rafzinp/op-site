@@ -1,0 +1,6 @@
+#!/usr/bin/env php
+<?php
+require __DIR__ . '/../vendor/autoload.php';
+$config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
+$applied = Oslo\Data\Migrator::run(Oslo\Db::connect($config), __DIR__ . '/../database/migrations');
+echo $applied ? 'Applied: ' . implode(', ', $applied) . "\n" : "Nothing to migrate.\n";

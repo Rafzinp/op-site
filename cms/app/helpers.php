@@ -1,0 +1,17 @@
+<?php
+
+/** Escape a value for HTML text and quoted attributes. */
+function e(string|int|float|null $v): string
+{
+    return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+}
+
+/** "165.00" -> "165", "0.50" -> "0.50". */
+function money(string|float|null $v): string
+{
+    if ($v === null || $v === '') {
+        return '';
+    }
+    $f = (float) $v;
+    return number_format($f, fmod($f, 1.0) === 0.0 ? 0 : 2);
+}
