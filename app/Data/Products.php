@@ -43,9 +43,16 @@ final class Products
         }
         $from = ' FROM products p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN materials m ON m.id = p.material_id WHERE ' . implode(' AND ', $where);
         $total = (int) Db::run($this->db, 'SELECT COUNT(*)' . $from, $params)->fetchColumn();
-        $limit = $query->page * ProductQuery::PER_PAGE;
+        $limit = $query->page * $this->perPage();
         $items = Db::run($this->db, 'SELECT p.*' . $from . ' ORDER BY ' . ProductQuery::SORTS[$query->sort][1] . " LIMIT $limit", $params)->fetchAll();
         return ['items' => $this->withSizes($items), 'total' => $total, 'hasMore' => $total > $limit];
+    }
+
+    /** How many products one "load more" step shows: the admin's Reading setting, else the default. */
+    private function perPage(): int
+    {
+        $saved = (int) (new Settings($this->db))->get('reading.products_per_page');
+        return $saved >= 4 && $saved <= 48 ? $saved : ProductQuery::PER_PAGE;
     }
 
     private function withSizes(array $products): array

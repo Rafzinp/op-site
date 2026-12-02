@@ -39,14 +39,39 @@ final class App
         require dirname(__DIR__) . '/routes.php';
     }
 
-    /** Google Analytics, when switched on in the admin, is the only outside script and reporting address allowed. */
-    public static function csp(bool $analytics = false): string
+    /**
+     * The content security policy. Outside tools are allowed only when they are switched on in the admin.
+     * $features: ga4, gtm, clarity, pixel (true), nonce (string) and hosts (list) for custom code.
+     * @param array<string,mixed> $features
+     */
+    public static function csp(array $features = []): string
     {
-        $script = $analytics ? " https://www.googletagmanager.com" : '';
-        $connect = $analytics ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : '';
-        $img = $analytics ? " https://*.google-analytics.com https://*.googletagmanager.com" : '';
-        return "default-src 'self'; script-src 'self'$script; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            . "font-src https://fonts.gstatic.com; img-src 'self' data: blob:$img; connect-src 'self'$connect; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        $script = $connect = $img = [];
+        $google = ['connect' => ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'], 'img' => ['https://*.google-analytics.com', 'https://*.googletagmanager.com']];
+        if (!empty($features['ga4']) || !empty($features['gtm'])) {
+            array_push($script, 'https://www.googletagmanager.com');
+            array_push($connect, ...$google['connect']);
+            array_push($img, ...$google['img']);
+        }
+        if (!empty($features['clarity'])) {
+            array_push($script, 'https://www.clarity.ms', 'https://scripts.clarity.ms');
+            array_push($connect, 'https://*.clarity.ms');
+            array_push($img, 'https://*.clarity.ms', 'https://c.bing.com');
+        }
+        if (!empty($features['pixel'])) {
+            array_push($script, 'https://connect.facebook.net');
+            array_push($connect, 'https://www.facebook.com', 'https://connect.facebook.net');
+            array_push($img, 'https://www.facebook.com');
+        }
+        if (!empty($features['nonce'])) {
+            $script[] = "'nonce-{$features['nonce']}'";
+            array_push($script, ...array_map(static fn ($h) => "https://$h", $features['hosts'] ?? []));
+            $connect[] = 'https:';
+            $img[] = 'https:';
+        }
+        $list = static fn (array $items): string => $items ? ' ' . implode(' ', array_unique($items)) : '';
+        return "default-src 'self'; script-src 'self'{$list($script)}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            . "font-src https://fonts.gstatic.com; img-src 'self' data: blob:{$list($img)}; connect-src 'self'{$list($connect)}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
     }
 
     public function time(): int
@@ -151,7 +176,7 @@ final class App
         }
         $this->mailWaiting = false;
         try {
-            (new Outbox($this->db))->flush(Senders::fromConfig($this->config), 5, 15);
+            (new Outbox($this->db))->flush(Senders::fromConfig($this->config, $this->db), 5, 15);
         } catch (\Throwable $e) {
             $this->log($e);
         }

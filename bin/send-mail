@@ -3,5 +3,6 @@
 // cron: */5 * * * * php /path/to/oslopack-app/bin/send-mail
 require __DIR__ . '/../vendor/autoload.php';
 $config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
-$result = (new Oslo\Mail\Outbox(Oslo\Db::connect($config)))->flush(Oslo\Mail\Senders::fromConfig($config), 50);
+$db = Oslo\Db::connect($config);
+$result = (new Oslo\Mail\Outbox($db))->flush(Oslo\Mail\Senders::fromConfig($config, $db), 50);
 echo "sent {$result['sent']}, failed {$result['failed']}\n";

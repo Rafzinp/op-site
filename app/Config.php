@@ -10,6 +10,14 @@ final class Config
         return new self($values);
     }
 
+    /** A copy with these mail values on top of the file's. */
+    public function withMail(array $mail): self
+    {
+        $values = $this->values;
+        $values['mail'] = $mail + ($values['mail'] ?? []);
+        return new self($values);
+    }
+
     public static function load(string $path): self
     {
         if (!is_file($path)) {

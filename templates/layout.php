@@ -6,6 +6,7 @@
 <?php endif ?><?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>">
 <?php endif ?><?php foreach ($og ?? [] as $property => $tag): ?><meta <?= str_starts_with($property, 'og:') ? 'property' : 'name' ?>="<?= e($property) ?>" content="<?= e($tag) ?>">
 <?php endforeach ?><?php if (!empty($gsc)): ?><meta name="google-site-verification" content="<?= e($gsc) ?>">
+<?php endif ?><?php if (!empty($bing)): ?><meta name="msvalidate.01" content="<?= e($bing) ?>">
 <?php endif ?><?php foreach ($jsonld ?? [] as $block): ?><script type="application/ld+json"><?= \Oslo\Site\Seo::json($block) ?></script>
 <?php endforeach ?><?php if (!empty($ga4)): ?><script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(rawurlencode($ga4)) ?>"></script>
 <script src="/assets/js/analytics.js" data-id="<?= e($ga4) ?>" defer></script>
@@ -23,7 +24,11 @@
 <?php if (!$home): ?><link rel="stylesheet" href="/assets/css/catalogue.css"><?php endif ?>
 <?php if (!empty($css)): ?><link rel="stylesheet" href="<?= e($css) ?>"><?php endif ?>
 <link rel="stylesheet" href="/assets/css/accordion.css">
+<?php if (!empty($integrations)): ?><script type="application/json" id="oslo-integrations"><?= \Oslo\Site\Seo::json($integrations) ?></script>
+<script src="/assets/js/integrations.js" defer></script>
+<?php endif ?><?= $scripts_head ?? '' ?>
 </head><body>
+<?= $scripts_body_open ?? '' ?>
 <?= $view->render('partials/header', ['search' => $search]) ?>
 <?= $content ?>
 <?= $view->render('partials/footer') ?>
@@ -37,4 +42,5 @@
 <script src="/assets/js/catalogue.js" defer></script><?php endif ?>
 <script src="/assets/js/ui.js" defer></script>
 <?php foreach (array_merge((array) ($js ?? []), (array) ($scripts ?? [])) as $script): ?><script src="<?= e($script) ?>" defer></script><?php endforeach ?>
+<?= $scripts_body_close ?? '' ?>
 </body></html>

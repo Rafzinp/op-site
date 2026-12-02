@@ -15,9 +15,9 @@ final class Page
         'Appearance' => ['/admin/announcement' => ['Header & announcement', 'announcement']],
         'SEO & insights' => [
             '/admin/seo' => ['Page SEO', 'search'], '/admin/analytics' => ['Analytics', 'analytics'], '/admin/search-console' => ['Search Console', 'search'],
-            '/admin/redirects' => ['Redirects', 'redirects'], '/admin/schema' => ['Schema', 'schema'], '/admin/tracking' => ['Tracking & verification', 'tracking'], '/admin/google' => ['Google connection', 'google'],
+            '/admin/redirects' => ['Redirects', 'redirects'], '/admin/schema' => ['Schema', 'schema'], '/admin/google' => ['Google connection', 'google'],
         ],
-        'Administration' => ['/admin/account' => ['My account', 'account'], '/admin/users' => ['Users', 'users'], '/admin/business' => ['Business settings', 'settings'], '/admin/activity' => ['Activity log', 'activity']],
+        'Administration' => ['/admin/account' => ['My account', 'account'], '/admin/users' => ['Users', 'users'], '/admin/settings' => ['Settings', 'settings'], '/admin/activity' => ['Activity log', 'activity']],
     ];
 
     public static function render(App $app, string $template, array $data, string $title, int $status = 200): Response

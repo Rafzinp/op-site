@@ -87,9 +87,21 @@ final class Seo
         return str_ends_with($title, self::SUFFIX) ? substr($title, 0, -strlen(self::SUFFIX)) : $title;
     }
 
-    public static function absolute(App $app, string $url): string
+    /** The address visitors reach the site at: the live address saved in the admin, else the server setting. */
+    public static function base(App $app, array $s = []): string
     {
-        return preg_match('#^https?://#', $url) ? $url : $app->url($url);
+        $live = $s['seo.live_url'] ?? '';
+        return $live !== '' ? rtrim($live, '/') : rtrim((string) $app->config->get('app.url'), '/');
+    }
+
+    public static function url(App $app, array $s, string $path): string
+    {
+        return self::base($app, $s) . $path;
+    }
+
+    public static function absolute(App $app, string $url, array $s = []): string
+    {
+        return preg_match('#^https?://#', $url) ? $url : self::url($app, $s, $url);
     }
 
     /** Adds title, description, canonical, robots, social and structured-data values to a page's meta. */
@@ -101,18 +113,20 @@ final class Seo
         $path = $meta['path'];
         $o = Db::run($app->db, 'SELECT title, description, image, noindex, schema_mode, schema_custom FROM seo_meta WHERE path = ?', [$path])->fetch() ?: ['title' => '', 'description' => '', 'image' => '', 'noindex' => 0, 'schema_mode' => 'auto', 'schema_custom' => null];
         $title = $o['title'] !== '' ? $o['title'] : $meta['title'];
-        $description = $o['description'] !== '' ? $o['description'] : ($meta['description'] ?? '');
-        $canonical = $app->url(self::canonicalPath($path));
-        $image = self::absolute($app, $o['image'] !== '' ? $o['image'] : (($meta['image'] ?? '') !== '' ? $meta['image'] : ($s['seo.default_image'] ?? '')));
+        $description = $o['description'] !== '' ? $o['description'] : (($meta['description'] ?? '') !== '' ? $meta['description'] : ($s['site.description'] ?? ''));
+        $name = ($s['site.name'] ?? '') !== '' ? $s['site.name'] : 'oslopack';
+        $hidden = ($s['seo.hide_site'] ?? '0') === '1';
+        $canonical = self::url($app, $s, self::canonicalPath($path));
+        $image = self::absolute($app, $o['image'] !== '' ? $o['image'] : (($meta['image'] ?? '') !== '' ? $meta['image'] : ($s['seo.default_image'] ?? '')), $s);
         $noindex = (bool) $o['noindex'] || in_array($path, self::NOINDEX, true);
 
         return array_merge($meta, [
             'title' => $title,
             'description' => $description,
             'canonical' => $canonical,
-            'robots' => $noindex ? 'noindex,follow' : '',
+            'robots' => $hidden ? 'noindex,nofollow' : ($noindex ? 'noindex,follow' : ''),
             'og' => [
-                'og:site_name' => 'oslopack', 'og:locale' => 'en_QA', 'og:type' => $meta['og_type'] ?? 'website',
+                'og:site_name' => $name, 'og:locale' => 'en_QA', 'og:type' => $meta['og_type'] ?? 'website',
                 'og:title' => $title, 'og:description' => $description, 'og:url' => $canonical, 'og:image' => $image,
                 'twitter:card' => 'summary_large_image', 'twitter:title' => $title, 'twitter:description' => $description, 'twitter:image' => $image,
             ],
@@ -123,6 +137,8 @@ final class Seo
             },
             'ga4' => $s['seo.ga4_id'] ?? '',
             'gsc' => $s['seo.gsc_verification'] ?? '',
+            'bing' => $s['seo.bing_verification'] ?? '',
+            'gtm' => $s['seo.gtm_id'] ?? '', 'clarity' => $s['seo.clarity_id'] ?? '', 'pixel' => $s['seo.pixel_id'] ?? '',
         ]);
     }
 
@@ -130,13 +146,14 @@ final class Seo
     private static function structured(App $app, array $meta, array $s, string $title, string $description, string $image, string $canonical): array
     {
         $data = [];
-        $home = $app->url('/');
+        $home = self::url($app, $s, '/');
+        $siteName = ($s['site.name'] ?? '') !== '' ? $s['site.name'] : 'oslopack';
         $on = static fn (string $type): bool => ($s["schema.$type"] ?? '1') !== '0';
         if (($meta['path'] ?? '') === '/index.html') {
             if ($on('organization')) {
                 $org = [
-                    '@context' => 'https://schema.org', '@type' => 'Organization', 'name' => 'oslopack', 'url' => $home,
-                    'logo' => self::absolute($app, ($s['schema.logo'] ?? '') !== '' ? $s['schema.logo'] : '/assets/img/oslopack-logo.svg'),
+                    '@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => $home,
+                    'logo' => self::absolute($app, ($s['schema.logo'] ?? '') !== '' ? $s['schema.logo'] : '/assets/img/oslopack-logo.svg', $s),
                     'email' => $s['contact.email'] ?? '', 'telephone' => $s['contact.phone_1'] ?? '',
                     'address' => ['@type' => 'PostalAddress', 'streetAddress' => $s['contact.address'] ?? '', 'addressLocality' => 'Doha', 'addressCountry' => 'QA'],
                 ];
@@ -146,15 +163,16 @@ final class Seo
                 if (($s['schema.founded'] ?? '') !== '') {
                     $org['foundingDate'] = $s['schema.founded'];
                 }
-                if ($links = array_values(array_filter(array_map('trim', explode("\n", $s['schema.profiles'] ?? ''))))) {
+                $links = array_values(array_unique(array_filter(array_map('trim', array_merge([$s['social.instagram'] ?? '', $s['social.linkedin'] ?? '', $s['social.facebook'] ?? ''], explode("\n", $s['schema.profiles'] ?? ''))))));
+                if ($links) {
                     $org['sameAs'] = $links;
                 }
                 $data[] = $org;
             }
             if ($on('website')) {
                 $data[] = [
-                    '@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'oslopack', 'url' => $home,
-                    'potentialAction' => ['@type' => 'SearchAction', 'target' => $app->url('/search.html?q={search_term_string}'), 'query-input' => 'required name=search_term_string'],
+                    '@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $siteName, 'url' => $home,
+                    'potentialAction' => ['@type' => 'SearchAction', 'target' => self::url($app, $s, '/search.html?q={search_term_string}'), 'query-input' => 'required name=search_term_string'],
                 ];
             }
         } elseif ($on('breadcrumbs')) {
@@ -165,14 +183,14 @@ final class Seo
             }
             $data[] = [
                 '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
-                'itemListElement' => array_map(static fn (array $i, int $n): array => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => $i['name'], 'item' => $app->url($i['path'])], $items, array_keys($items)),
+                'itemListElement' => array_map(static fn (array $i, int $n): array => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => $i['name'], 'item' => self::url($app, $s, $i['path'])], $items, array_keys($items)),
             ];
         }
         if (isset($meta['product']) && $on('product')) {
             $p = $meta['product'];
             $product = [
                 '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'], 'description' => $description, 'url' => $canonical,
-                'image' => [$image], 'brand' => ['@type' => 'Brand', 'name' => 'oslopack'],
+                'image' => [$image], 'brand' => ['@type' => 'Brand', 'name' => ($p['brand'] ?? '') !== '' ? $p['brand'] : $siteName],
             ];
             if (!empty($p['sku'])) {
                 $product['sku'] = $p['sku'];
@@ -222,8 +240,8 @@ final class Seo
         if ($meta === null) {
             return null;
         }
-        $image = self::absolute($app, ($meta['image'] ?? '') !== '' ? $meta['image'] : ($s['seo.default_image'] ?? ''));
-        return self::structured($app, $meta, $s, $meta['title'], $meta['description'] ?? '', $image, $app->url(self::canonicalPath($path)));
+        $image = self::absolute($app, ($meta['image'] ?? '') !== '' ? $meta['image'] : ($s['seo.default_image'] ?? ''), $s);
+        return self::structured($app, $meta, $s, $meta['title'], $meta['description'] ?? '', $image, self::url($app, $s, self::canonicalPath($path)));
     }
 
     /** @return array{0: ?list<array<string,mixed>>, 1: ?string} the blocks, or null and a message in plain words */
