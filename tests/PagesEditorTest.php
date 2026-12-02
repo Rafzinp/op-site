@@ -319,6 +319,29 @@ final class PagesEditorTest extends TestCase
         }
     }
 
+    public function test_generated_tags_are_never_scanned_again(): void
+    {
+        $cases = [
+            '![alt **bold** [x](https://evil.test/)](/uploads/media/a.webp)',
+            '![a](/uploads/media/**b**.webp)',
+            '[a **b** [c](https://evil.test/)](https://example.org/**x**)',
+            '[x](https://example.org/"onmouseover="alert(1))',
+            '![x" onerror="alert(1)](/uploads/media/a.webp)',
+            '[*a*](https://example.org/a_*b*_c)',
+        ];
+        foreach ($cases as $case) {
+            $html = Content::html($case);
+            // every tag in the output is one the renderer meant to write, with only the attributes it meant to write
+            preg_match_all('#<(/?)([a-z0-9]+)([^>]*)>#i', $html, $tags, PREG_SET_ORDER);
+            foreach ($tags as $tag) {
+                $this->assertContains($tag[2], ['p', 'a', 'img', 'strong', 'em', 'br'], $case . ' => ' . $html);
+                if ($tag[3] !== '') {
+                    $this->assertMatchesRegularExpression('#^( (href|src|alt|loading|rel|class)="[^"<>]*")+$#', $tag[3], $case . ' => ' . $html);
+                }
+            }
+        }
+    }
+
     public function test_the_text_renderer(): void
     {
         $this->assertSame('', Content::html(''));

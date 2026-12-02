@@ -39,19 +39,37 @@ final class Content
         return implode("\n", $out);
     }
 
+    /**
+     * One pass over the raw text: pictures and links are found first, everything between them is escaped and then
+     * given bold and italic. Generated tags are never scanned again, and a link or picture address comes only from
+     * the original text after it has been checked.
+     */
     private static function inline(string $text): string
     {
-        $s = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        // pictures from the media library only
-        $s = preg_replace_callback('/!\[([^\]]{0,200})\]\(([^)\s]{1,300})\)/u', static function (array $m): string {
-            $url = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
-            return preg_match('#^/(uploads|assets)/[A-Za-z0-9_./-]+$#', $url) && !str_contains($url, '..')
-                ? '<img src="' . e($url) . '" alt="' . $m[1] . '" loading="lazy">' : $m[1];
-        }, $s) ?? $s;
-        $s = preg_replace_callback('/\[([^\]]{1,200})\]\(([^)\s]{1,300})\)/u', static function (array $m): string {
-            $url = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
-            return Menus::validUrl($url) ? '<a href="' . e($url) . '"' . (str_starts_with($url, 'https://') ? ' rel="noopener"' : '') . '>' . $m[1] . '</a>' : $m[1];
-        }, $s) ?? $s;
+        preg_match_all('/!\[([^\]\[]{0,200})\]\(([^)\s]{1,300})\)|\[([^\]\[]{1,200})\]\(([^)\s]{1,300})\)/u', $text, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        $out = '';
+        $pos = 0;
+        foreach ($found as $m) {
+            [$whole, $start] = $m[0];
+            $out .= self::emphasis(substr($text, $pos, $start - $pos));
+            $pos = $start + strlen($whole);
+            if (($m[2][1] ?? -1) >= 0 && ($m[2][0] ?? '') !== '') {
+                [$alt, $url] = [$m[1][0], $m[2][0]];
+                $out .= preg_match('#^/(uploads|assets)/[A-Za-z0-9_./-]+$#', $url) && !str_contains($url, '..')
+                    ? '<img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy">' : e($alt);
+            } else {
+                [$label, $url] = [$m[3][0], $m[4][0]];
+                $out .= Menus::validUrl($url)
+                    ? '<a href="' . e($url) . '"' . (str_starts_with($url, 'https://') ? ' rel="noopener"' : '') . '>' . self::emphasis($label) . '</a>' : self::emphasis($label);
+            }
+        }
+        return $out . self::emphasis(substr($text, $pos));
+    }
+
+    /** Escapes plain text and turns **bold** and *italic* into tags. The only tags it adds are strong and em. */
+    private static function emphasis(string $plain): string
+    {
+        $s = htmlspecialchars($plain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $s = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $s) ?? $s;
         return preg_replace('/(?<![*\w])\*([^*\s][^*]*?)\*(?![*\w])/u', '<em>$1</em>', $s) ?? $s;
     }
