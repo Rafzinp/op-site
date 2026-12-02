@@ -21,6 +21,8 @@ final class App
     /** Replaced in tests to move time forward. */
     public ?\Closure $clock = null;
     public View $view;
+    /** The address being served, without a trailing slash. Used by the admin menu to mark the current page. */
+    public string $path = '/';
     /** Replaced in tests so no call leaves the machine. */
     public ?\Oslo\Google\Http $http = null;
 
@@ -54,6 +56,7 @@ final class App
 
     public function handle(Request $request): Response
     {
+        $this->path = rtrim($request->path, '/') ?: '/';
         // who is signed in is read before the action: signing out ends the session
         $actor = $request->method === 'POST' && str_starts_with($request->path, '/admin') ? $this->session->get('admin_id') : null;
         try {

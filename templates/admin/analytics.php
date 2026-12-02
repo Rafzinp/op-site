@@ -35,17 +35,17 @@ $minutes = (int) floor($t['duration'] / 60); $seconds = (int) round($t['duration
 ?>
 <h2>Visitors and page views by day</h2>
 <div class="card" style="max-width:none">
-<svg viewBox="0 0 <?= $w ?> <?= $h ?>" role="img" aria-label="Line chart of visitors and page views per day. Peak <?= $n($max) ?>." style="width:100%;height:auto">
-<line x1="<?= $padL ?>" y1="<?= $y(0) ?>" x2="<?= $w - 8 ?>" y2="<?= $y(0) ?>" stroke="#e4e8ee"/>
-<line x1="<?= $padL ?>" y1="<?= $y((int) ($max / 2)) ?>" x2="<?= $w - 8 ?>" y2="<?= $y((int) ($max / 2)) ?>" stroke="#e4e8ee"/>
-<text x="4" y="<?= $y($max) + 4 ?>" font-size="11" fill="#5b6472"><?= $n($max) ?></text>
-<text x="4" y="<?= $y(0) + 4 ?>" font-size="11" fill="#5b6472">0</text>
-<polyline points="<?= e($line('views')) ?>" fill="none" stroke="#254a8c" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="<?= e($line('users')) ?>" fill="none" stroke="#101b3c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<text x="<?= $padL ?>" y="<?= $h - 6 ?>" font-size="11" fill="#5b6472"><?= e($label($d['daily'][0]['date'])) ?></text>
-<text x="<?= $w - 8 ?>" y="<?= $h - 6 ?>" font-size="11" fill="#5b6472" text-anchor="end"><?= e($label($d['daily'][$count - 1]['date'])) ?></text>
+<svg class="chart" viewBox="0 0 <?= $w ?> <?= $h ?>" role="img" aria-label="Line chart of visitors and page views per day. Peak <?= $n($max) ?>." style="width:100%;height:auto">
+<line x1="<?= $padL ?>" y1="<?= $y(0) ?>" x2="<?= $w - 8 ?>" y2="<?= $y(0) ?>" class="grid"/>
+<line x1="<?= $padL ?>" y1="<?= $y((int) ($max / 2)) ?>" x2="<?= $w - 8 ?>" y2="<?= $y((int) ($max / 2)) ?>" class="grid"/>
+<text x="4" y="<?= $y($max) + 4 ?>" font-size="11"><?= $n($max) ?></text>
+<text x="4" y="<?= $y(0) + 4 ?>" font-size="11">0</text>
+<polyline points="<?= e($line('views')) ?>" fill="none" stroke="var(--link)" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="<?= e($line('users')) ?>" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="<?= $padL ?>" y="<?= $h - 6 ?>" font-size="11"><?= e($label($d['daily'][0]['date'])) ?></text>
+<text x="<?= $w - 8 ?>" y="<?= $h - 6 ?>" font-size="11" text-anchor="end"><?= e($label($d['daily'][$count - 1]['date'])) ?></text>
 </svg>
-<small><span style="color:#254a8c">&#9632;</span> Page views &nbsp; <span style="color:#101b3c">&#9632;</span> Visitors (dashed)</small></div>
+<small><span style="color:var(--link)">&#9632;</span> Page views &nbsp; <span style="color:var(--ink)">&#9632;</span> Visitors (dashed)</small></div>
 <?php endif ?>
 <?php foreach ([['Top pages', 'Page', 'Views', $d['pages']], ['Where visitors come from', 'Channel', 'Sessions', $d['channels']], ['Countries', 'Country', 'Visitors', $d['countries']]] as [$title, $head, $unit, $rows]): ?>
 <h2><?= e($title) ?></h2>

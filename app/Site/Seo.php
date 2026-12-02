@@ -57,6 +57,25 @@ final class Seo
         Db::run($db, "DELETE FROM seo_meta WHERE path = ? AND title = '' AND description = '' AND image = '' AND noindex = 0 AND schema_mode = 'auto' AND schema_custom IS NULL", [$path]);
     }
 
+    /**
+     * The search-readiness checklist for a page. $extra adds checks that only some pages have (products).
+     * @param list<array{0: string, 1: bool}> $extra
+     * @return list<array{0: string, 1: bool}> label and whether it passes
+     */
+    public static function checks(string $title, string $description, bool $hasImage, bool $indexable, array $extra = []): array
+    {
+        $t = mb_strlen(self::plain($title) === $title ? $title : $title);
+        $d = mb_strlen($description);
+        $mentions = (bool) preg_match('/\b(qatar|doha)\b/i', $title . ' ' . $description);
+        return array_merge([
+            ["Search title 30 to 60 characters (now $t)", $t >= 30 && $t <= 60],
+            ["Search description 120 to 160 characters (now $d)", $d >= 120 && $d <= 160],
+            ['Mentions Qatar or Doha in the title or description', $mentions],
+            ['Link-preview image available', $hasImage],
+            ['Search engines are allowed to show this page', $indexable],
+        ], $extra);
+    }
+
     /** The address search engines should treat as the page's own. */
     public static function canonicalPath(string $path): string
     {

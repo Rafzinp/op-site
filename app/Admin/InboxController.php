@@ -60,10 +60,27 @@ final class InboxController
     public static function dashboard(App $app): Response
     {
         $app->deferMail();   // the fallback for hosts without cron
+        $perDay = [];
+        foreach (['quote_requests', 'contact_messages'] as $table) {
+            foreach ($app->db->query("SELECT DATE(created_at) AS d, COUNT(*) AS n FROM $table WHERE created_at >= UTC_DATE() - INTERVAL 13 DAY GROUP BY d")->fetchAll() as $row) {
+                $perDay[$row['d']] = ($perDay[$row['d']] ?? 0) + (int) $row['n'];
+            }
+        }
+        $dates = $counts = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $day = gmdate('Y-m-d', $app->time() - $i * 86400);
+            $dates[] = $day;
+            $counts[] = $perDay[$day] ?? 0;
+        }
         return Page::render($app, 'dashboard', [
             'pending' => (new Quotes($app->db))->countByStatus('Pending'),
             'unread' => (new Messages($app->db))->unreadCount(),
             'failed' => (new Outbox($app->db))->failedCount(),
+            'products' => (int) $app->db->query('SELECT COUNT(*) FROM products')->fetchColumn(),
+            'pages' => count(\Oslo\Site\Seo::pages()),
+            'users' => (new \Oslo\Data\Admins($app->db))->count(),
+            'dates' => $dates, 'counts' => $counts,
+            'activity' => array_slice((new \Oslo\Data\Activity($app->db))->page(1), 0, 8),
         ], 'Dashboard');
     }
 

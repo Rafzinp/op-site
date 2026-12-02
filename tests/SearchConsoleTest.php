@@ -123,7 +123,7 @@ final class SearchConsoleTest extends TestCase
         foreach (['321', '12,345', '2.6%', '8.4', 'paper cups qatar', '4.5%', '3.2', 'https://example.test/products.html', 'QAT', 'Clicks', 'Impressions'] as $text) {
             $this->assertStringContainsString($text, $body, $text);
         }
-        $this->assertSame(2, substr_count($body, '<svg'));
+        $this->assertSame(2, substr_count($body, 'role="img"'));
         $this->assertStringContainsString('from Nov 28 to Nov 30', $body);
         $this->assertStringContainsString('&lt;b&gt;bold&lt;/b&gt; query', $body);
         $this->assertStringNotContainsString('<b>bold</b>', $body);

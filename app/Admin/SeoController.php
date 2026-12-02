@@ -35,7 +35,10 @@ final class SeoController
 
     private static function form(App $app, string $path, array $entry, array $values, array $errors = [], int $status = 200): Response
     {
-        return Page::render($app, 'seo-edit', ['path' => $path, 'entry' => $entry, 'values' => $values, 'errors' => $errors], 'Edit SEO', $status);
+        $s = new \Oslo\Data\Settings($app->db);
+        $checks = Seo::checks($values['title'] !== '' ? $values['title'] : $entry['title'], $values['description'] !== '' ? $values['description'] : $entry['description'],
+            $values['image'] !== '' || $s->get('seo.default_image') !== '', !$values['noindex'] && !$entry['noindex']);
+        return Page::render($app, 'seo-edit', ['path' => $path, 'entry' => $entry, 'values' => $values, 'errors' => $errors, 'checks' => $checks], 'Edit SEO', $status);
     }
 
     private static function save(App $app, Request $req): Response

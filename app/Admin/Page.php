@@ -9,12 +9,15 @@ final class Page
 {
     /** Sidebar, in the approved grouping. An item is listed only once its screen exists. */
     public const MENU = [
-        'Overview' => ['/admin' => 'Dashboard'],
-        'Collections' => ['/admin/products' => 'Products', '/admin/categories' => 'Product categories', '/admin/lookups' => 'Materials & types'],
-        'Inbox' => ['/admin/quotes' => 'Quote requests', '/admin/messages' => 'Contact messages'],
-        'Appearance' => ['/admin/announcement' => 'Header & announcement'],
-        'SEO' => ['/admin/seo' => 'Page SEO', '/admin/schema' => 'Schema', '/admin/redirects' => 'Redirects', '/admin/analytics' => 'Analytics', '/admin/search-console' => 'Search Console', '/admin/tracking' => 'Tracking & verification', '/admin/google' => 'Google connection'],
-        'Administration' => ['/admin/account' => 'My account', '/admin/users' => 'Users', '/admin/business' => 'Business settings', '/admin/activity' => 'Activity log'],
+        'Overview' => ['/admin' => ['Dashboard', 'dashboard']],
+        'Content' => ['/admin/pages' => ['Pages', 'pages'], '/admin/products' => ['Products', 'products'], '/admin/categories' => ['Product categories', 'categories'], '/admin/lookups' => ['Materials & types', 'tag']],
+        'Inbox & media' => ['/admin/quotes' => ['Quote requests', 'quotes'], '/admin/messages' => ['Contact messages', 'messages']],
+        'Appearance' => ['/admin/announcement' => ['Header & announcement', 'announcement']],
+        'SEO & insights' => [
+            '/admin/seo' => ['Page SEO', 'search'], '/admin/analytics' => ['Analytics', 'analytics'], '/admin/search-console' => ['Search Console', 'search'],
+            '/admin/redirects' => ['Redirects', 'redirects'], '/admin/schema' => ['Schema', 'schema'], '/admin/tracking' => ['Tracking & verification', 'tracking'], '/admin/google' => ['Google connection', 'google'],
+        ],
+        'Administration' => ['/admin/account' => ['My account', 'account'], '/admin/users' => ['Users', 'users'], '/admin/business' => ['Business settings', 'settings'], '/admin/activity' => ['Activity log', 'activity']],
     ];
 
     public static function render(App $app, string $template, array $data, string $title, int $status = 200): Response
@@ -23,7 +26,7 @@ final class Page
         $app->session->remove('flash');
         $body = $app->view->render("admin/$template", $data);
         $response = Response::html($app->view->render('admin/layout', [
-            'title' => $title, 'content' => $body, 'flash' => $flash, 'user' => (new AdminAuth($app))->user(), 'menu' => self::MENU,
+            'title' => $title, 'content' => $body, 'flash' => $flash, 'user' => (new AdminAuth($app))->user(), 'menu' => self::MENU, 'path' => $app->path,
         ]), $status);
         $response->headers['Cache-Control'] = 'no-store';
         $response->headers['X-Robots-Tag'] = 'noindex';

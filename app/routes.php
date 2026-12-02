@@ -8,6 +8,7 @@ Admin\UsersController::routes($this);
 Admin\AccountController::routes($this);
 Admin\SettingsController::routes($this);
 Admin\SeoController::routes($this);
+Admin\PagesController::routes($this);
 Admin\SchemaController::routes($this);
 Admin\RedirectsController::routes($this);
 Admin\ActivityController::routes($this);

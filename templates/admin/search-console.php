@@ -27,8 +27,8 @@ $range = static fn (string $date): string => (new DateTimeImmutable($date))->for
     $dates = array_column($d['daily'], 'date'); ?>
 <h2>Clicks and impressions by day</h2>
 <div style="display:grid;gap:14px">
-<?= $view->render('admin/_line', ['title' => 'Clicks', 'color' => '#254a8c', 'dates' => $dates, 'values' => array_column($d['daily'], 'clicks')]) ?>
-<?= $view->render('admin/_line', ['title' => 'Impressions', 'color' => '#101b3c', 'dates' => $dates, 'values' => array_column($d['daily'], 'impressions')]) ?>
+<?= $view->render('admin/_line', ['title' => 'Clicks', 'color' => 'var(--link)', 'dates' => $dates, 'values' => array_column($d['daily'], 'clicks')]) ?>
+<?= $view->render('admin/_line', ['title' => 'Impressions', 'color' => 'var(--ink)', 'dates' => $dates, 'values' => array_column($d['daily'], 'impressions')]) ?>
 </div>
 <?php endif ?>
 <?php foreach ([['Top search queries', 'Query', $d['queries'], false], ['Top pages', 'Page', $d['pages'], false], ['Countries', 'Country', $d['countries'], true]] as [$title, $head, $rows, $upper]): ?>
