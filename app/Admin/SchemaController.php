@@ -17,6 +17,7 @@ final class SchemaController
         'schema.website' => 'WebSite + site search (home page)',
         'schema.breadcrumbs' => 'Breadcrumbs (all pages with a trail)',
         'schema.product' => 'Product (product pages)',
+        'schema.faq' => 'FAQ (product pages with questions and answers)',
     ];
 
     public static function routes(App $app): void

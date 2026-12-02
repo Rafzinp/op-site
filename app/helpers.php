@@ -72,3 +72,19 @@ function time_ago(string $utc, ?int $now = null): string
         default => intdiv($seconds, 86400) . ' d ago',
     };
 }
+
+/** Rows as CSV that opens correctly in Excel, with cells that start like a formula made harmless. */
+function csv_encode(array $rows): string
+{
+    $out = "\xEF\xBB\xBF";
+    foreach ($rows as $row) {
+        $out .= implode(',', array_map(static function ($cell): string {
+            $text = (string) $cell;
+            if ($text !== '' && strpbrk($text[0], "=+-@\t\r") !== false) {
+                $text = "'" . $text;
+            }
+            return '"' . str_replace('"', '""', $text) . '"';
+        }, $row)) . "\r\n";
+    }
+    return $out;
+}

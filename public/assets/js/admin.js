@@ -41,3 +41,25 @@ document.querySelectorAll('[data-count-for]').forEach(function (el) {
   input.addEventListener('input', update);
   update();
 });
+
+/* Select all rows in a list. */
+document.addEventListener('change', function (e) {
+  if (!e.target.matches('[data-select-all]')) return;
+  document.querySelectorAll('[data-row-select]').forEach(function (box) { box.checked = e.target.checked; });
+});
+
+/* Live search-result preview: <div data-serp data-default-title data-default-description> beside the meta_title and meta_description fields. */
+(function () {
+  var box = document.querySelector('[data-serp]');
+  if (!box) return;
+  var title = document.querySelector('[name="meta_title"]'), desc = document.querySelector('[name="meta_description"]');
+  var name = document.querySelector('[name="name"]'), shortDesc = document.querySelector('[name="short_description"]');
+  function update() {
+    var t = (title && title.value) || (name && name.value ? name.value + ' | oslopack' : box.dataset.defaultTitle);
+    var d = (desc && desc.value) || (shortDesc && shortDesc.value ? shortDesc.value.slice(0, 160) : box.dataset.defaultDescription);
+    box.querySelector('[data-serp-title]').textContent = t || 'Product name | oslopack';
+    box.querySelector('[data-serp-description]').textContent = d || 'Add a short description or a search description.';
+  }
+  [title, desc, name, shortDesc].forEach(function (el) { if (el) el.addEventListener('input', update); });
+  update();
+})();

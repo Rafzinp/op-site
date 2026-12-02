@@ -35,7 +35,7 @@ final class SeoController
                 $urls[] = [$path, null];
             }
         }
-        foreach ($app->db->query('SELECT slug, updated_at FROM products WHERE published = 1 ORDER BY slug')->fetchAll() as $p) {
+        foreach ($app->db->query('SELECT slug, updated_at FROM products WHERE published = 1 AND deleted_at IS NULL ORDER BY slug')->fetchAll() as $p) {
             $path = '/product/' . $p['slug'];
             if (!isset($hidden[$path])) {
                 $urls[] = [$path, gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC'))];

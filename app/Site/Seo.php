@@ -44,7 +44,7 @@ final class Seo
         foreach (self::pages() as $path => $page) {
             $entries[$path] = ['kind' => 'Page', 'label' => $path === '/index.html' ? 'Home' : self::plain($page['title']), 'title' => $page['title'], 'description' => $page['description'], 'noindex' => in_array($path, self::NOINDEX, true)];
         }
-        foreach ($db->query('SELECT slug, name, short_description FROM products WHERE published = 1 ORDER BY name')->fetchAll() as $p) {
+        foreach ($db->query('SELECT slug, name, short_description FROM products WHERE published = 1 AND deleted_at IS NULL ORDER BY name')->fetchAll() as $p) {
             $d = self::productDefaults($p);
             $entries['/product/' . $p['slug']] = ['kind' => 'Product', 'label' => $p['name']] + $d + ['noindex' => false];
         }
@@ -184,6 +184,12 @@ final class Seo
                 $product['offers'] = ['@type' => 'Offer', 'url' => $canonical, 'priceCurrency' => 'QAR', 'price' => number_format((float) $p['price_qar'], 2, '.', ''), 'availability' => 'https://schema.org/InStock'];
             }
             $data[] = $product;
+            if ($on('faq') && !empty($p['faqs'])) {
+                $data[] = [
+                    '@context' => 'https://schema.org', '@type' => 'FAQPage',
+                    'mainEntity' => array_map(static fn (array $f): array => ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]], $p['faqs']),
+                ];
+            }
         }
         return $data;
     }
