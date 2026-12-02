@@ -254,7 +254,7 @@ final class SettingsTabsTest extends TestCase
         // an empty password keeps the saved one
         $this->save('email', ['mail_password' => ''] + $ok);
         $this->assertSame($stored, (string) $this->db->query("SELECT value FROM integrations WHERE name = 'mail.password'")->fetchColumn());
-        foreach ([['mail_host' => 'bad host!'], ['mail_port' => '70000'], ['mail_port' => '0'], ['mail_port' => 'abc'], ['mail_encryption' => 'starttls'], ['mail_from' => 'nope']] as $bad) {
+        foreach ([['mail_host' => 'bad host!'], ['mail_port' => '70000'], ['mail_port' => '0'], ['mail_port' => 'abc'], ['mail_port' => '1'], ['mail_port' => '8080'], ['mail_port' => '6379'], ['mail_encryption' => 'starttls'], ['mail_from' => 'nope']] as $bad) {
             $this->assertSame(422, $this->save('email', $bad + $ok)->status, json_encode($bad));
         }
     }
@@ -284,9 +284,14 @@ final class SettingsTabsTest extends TestCase
         $this->assertCount(1, $files);
         $this->assertStringContainsString('To: boss@example.test', file_get_contents($files[0]));
         // a failing server is reported in plain words
-        $this->save('email', ['mail_from' => '', 'mail_from_name' => '', 'mail_host' => '127.0.0.1', 'mail_port' => '1', 'mail_encryption' => 'none', 'mail_user' => '', 'mail_password' => '']);
+        $this->save('email', ['mail_from' => '', 'mail_from_name' => '', 'mail_host' => '127.0.0.1', 'mail_port' => '2525', 'mail_encryption' => 'none', 'mail_user' => '', 'mail_password' => '']);
         $this->post('/admin/settings/email/test');
-        $this->assertStringContainsString('The test email could not be sent', $this->session->get('flash'));
+        $flash = (string) $this->session->get('flash');
+        $this->assertStringContainsString('The test email could not be sent', $flash);
+        // nothing from the server's own reply is shown, but it is logged
+        $this->assertStringNotContainsString('127.0.0.1', $flash);
+        $this->assertStringNotContainsString('SMTP', $flash);
+        $this->assertFileExists($this->tmp . '/storage/logs/app.log');
     }
 
     public function test_settings_changes_are_in_the_activity_log(): void

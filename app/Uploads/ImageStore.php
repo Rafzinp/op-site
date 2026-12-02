@@ -16,6 +16,24 @@ final class ImageStore
         return $file !== null && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
     }
 
+    /** One list of single uploads from either shape of $_FILES for a field that takes several files. */
+    public static function sentFiles(mixed $field): array
+    {
+        if (!is_array($field)) {
+            return [];
+        }
+        if (isset($field['name']) && is_array($field['name'])) {
+            $out = [];
+            foreach (array_keys($field['name']) as $i) {
+                $out[] = ['name' => $field['name'][$i], 'type' => $field['type'][$i] ?? '', 'tmp_name' => $field['tmp_name'][$i] ?? '', 'error' => $field['error'][$i] ?? UPLOAD_ERR_NO_FILE, 'size' => $field['size'][$i] ?? 0];
+            }
+            $field = $out;
+        } elseif (isset($field['name'])) {
+            $field = [$field];
+        }
+        return array_values(array_filter($field, static fn ($f) => self::wasSent($f)));
+    }
+
     /** @return string public path, e.g. /uploads/products/abc.webp */
     public function store(array $file, string $folder): string
     {

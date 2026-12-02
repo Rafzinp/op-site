@@ -63,3 +63,24 @@ document.addEventListener('change', function (e) {
   [title, desc, name, shortDesc].forEach(function (el) { if (el) el.addEventListener('input', update); });
   update();
 })();
+
+/* Select a field's text when it is focused, so an address is easy to copy. */
+document.addEventListener('focusin', function (e) {
+  if (e.target.matches && e.target.matches('[data-select]')) e.target.select();
+});
+
+/* Drag files onto a form with data-dropzone to upload them. */
+document.querySelectorAll('[data-dropzone]').forEach(function (zone) {
+  var input = zone.querySelector('input[type=file]');
+  ['dragenter', 'dragover'].forEach(function (name) {
+    zone.addEventListener(name, function (e) { e.preventDefault(); zone.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (name) {
+    zone.addEventListener(name, function (e) { e.preventDefault(); zone.classList.remove('over'); });
+  });
+  zone.addEventListener('drop', function (e) {
+    if (!input || !e.dataTransfer || !e.dataTransfer.files.length) return;
+    input.files = e.dataTransfer.files;
+    zone.submit();
+  });
+});

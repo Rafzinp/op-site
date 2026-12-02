@@ -112,3 +112,9 @@ td>.pill{margin-left:4px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;border-bottom:1px solid var(--line)}
 .tabs a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-bottom:2px solid transparent;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;margin-bottom:-1px}
 .tabs a:hover{color:var(--ink)}.tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--link)}
+.dropzone{border-style:dashed;gap:8px;justify-items:start}.dropzone.over{border-color:var(--link);background:var(--band)}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.media-item{padding:12px;gap:8px;max-width:none}.media-item img,.media-item .doc{display:grid;place-items:center;width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--tile);border-radius:12px}
+.media-item .doc{text-decoration:none;color:var(--ink);align-content:center;gap:4px}.media-item .doc .ic{width:36px;height:36px}
+.media-item strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-item input{min-height:36px;padding:4px 10px;font-size:13px}

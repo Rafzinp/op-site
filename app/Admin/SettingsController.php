@@ -83,7 +83,7 @@ final class SettingsController
             'mail.from' => ['From address', 'optionalemail', ['hint' => 'Leave empty to use the server settings.']],
             'mail.from_name' => ['From name', 'optional'],
             'mail.host' => ['SMTP host', 'host', ['hint' => 'Leave empty to keep the mail settings from the server.']],
-            'mail.port' => ['SMTP port', 'port'],
+            'mail.port' => ['SMTP port', 'port', ['hint' => 'Standard mail ports only: 587 (TLS), 465 (SSL), 25 or 2525.']],
             'mail.encryption' => ['Encryption', 'enc', ['type' => 'select', 'options' => ['tls' => 'TLS (port 587)', 'ssl' => 'SSL (port 465)', 'none' => 'None']]],
             'mail.user' => ['SMTP username', 'optional'],
             'mail.password' => ['SMTP password', 'secret', ['type' => 'secret']],
@@ -153,7 +153,7 @@ final class SettingsController
             'clarity' => preg_match('/^[a-z0-9]{6,12}$/', $value) ? null : 'Use the project ID from Microsoft Clarity (6 to 12 lowercase letters and numbers).',
             'pixel' => preg_match('/^\d{8,18}$/', $value) ? null : 'Use the digits-only Pixel ID.',
             'host' => preg_match('/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i', $value) ? null : 'Use a host name such as smtp.example.com.',
-            'port' => preg_match('/^\d{1,5}$/', $value) && (int) $value >= 1 && (int) $value <= 65535 ? null : 'Use a port number from 1 to 65535.',
+            'port' => in_array($value, ['25', '465', '587', '2525'], true) ? null : 'Use a standard mail port: 25, 465, 587 or 2525.',
             'enc' => in_array($value, ['tls', 'ssl', 'none'], true) ? null : 'Choose one from the list.',
             'robots' => self::robotsError($value),
             default => null,
@@ -208,7 +208,9 @@ final class SettingsController
             Senders::fromConfig($app->config, $app->db)->send(new Message($to, 'Test email from your oslopack admin', "This is a test.\n\nIf you can read it, your email settings work.", null, 'test'));
             return Page::done($app, "Test email sent to $to.", '/admin/settings/email');
         } catch (\Throwable $e) {
-            return Page::done($app, 'The test email could not be sent: ' . mb_substr($e->getMessage(), 0, 300), '/admin/settings/email');
+            // the detail goes to the log: showing a server's own reply would let this button probe other hosts
+            $app->log($e);
+            return Page::done($app, 'The test email could not be sent. Check the host, port, encryption, username and password, then try again.', '/admin/settings/email');
         }
     }
 }

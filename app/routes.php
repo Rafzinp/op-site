@@ -23,3 +23,5 @@ Admin\ProductsController::routes($this);
 \Oslo\Site\QuoteController::routes($this);
 \Oslo\Site\ContactController::routes($this);
 Admin\InboxController::routes($this);
+Admin\EnquiriesController::routes($this);
+Admin\MediaController::routes($this);

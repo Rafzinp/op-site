@@ -3,6 +3,7 @@ namespace Oslo\Admin;
 
 use Oslo\Data\Categories;
 use Oslo\Data\Lookups;
+use Oslo\Data\Media;
 use Oslo\Data\Products;
 use Oslo\Data\Redirects;
 use Oslo\Db;
@@ -160,24 +161,6 @@ final class ProductsController
         return $pairs;
     }
 
-    /** One list of single uploads from either shape of $_FILES for a multiple file field. */
-    private static function uploads(mixed $field): array
-    {
-        if (!is_array($field)) {
-            return [];
-        }
-        if (isset($field['name']) && is_array($field['name'])) {
-            $out = [];
-            foreach (array_keys($field['name']) as $i) {
-                $out[] = ['name' => $field['name'][$i], 'type' => $field['type'][$i] ?? '', 'tmp_name' => $field['tmp_name'][$i] ?? '', 'error' => $field['error'][$i] ?? UPLOAD_ERR_NO_FILE, 'size' => $field['size'][$i] ?? 0];
-            }
-            $field = $out;
-        } elseif (isset($field['name'])) {
-            $field = [$field];
-        }
-        return array_values(array_filter($field, static fn ($f) => ImageStore::wasSent($f)));
-    }
-
     private static function save(App $app, Request $req, array $existing): Response
     {
         $typed = [];
@@ -252,7 +235,7 @@ final class ProductsController
         }
         $image = $existing['image_path'];
         $file = $req->files['image'] ?? null;
-        $extra = self::uploads($req->files['gallery'] ?? null);
+        $extra = ImageStore::sentFiles($req->files['gallery'] ?? null);
         if (!ImageStore::wasSent($file) && $image === '') {
             $errors['image'] = 'Choose a product image.';
         }
@@ -265,6 +248,7 @@ final class ProductsController
             try {
                 if (ImageStore::wasSent($file)) {
                     $image = $store->store($file, 'products');
+                    (new Media($app->db))->addImageFile($app->config->get('app.public'), $image, (string) ($file['name'] ?? ''));
                 }
             } catch (UploadError $e) {
                 $errors['image'] = $e->getMessage();
@@ -272,6 +256,7 @@ final class ProductsController
             try {
                 foreach ($extra as $upload) {
                     $gallery[] = $store->store($upload, 'products');
+                    (new Media($app->db))->addImageFile($app->config->get('app.public'), end($gallery), (string) ($upload['name'] ?? ''));
                 }
             } catch (UploadError $e) {
                 $errors['gallery'] = $e->getMessage();

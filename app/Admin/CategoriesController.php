@@ -89,6 +89,7 @@ final class CategoriesController
         } elseif (ImageStore::wasSent($file) && !$errors) {
             try {
                 $data['image_path'] = (new ImageStore($app->config->get('app.public')))->store($file, 'categories');
+                (new \Oslo\Data\Media($app->db))->addImageFile($app->config->get('app.public'), $data['image_path'], (string) ($file['name'] ?? ''));
             } catch (UploadError $e) {
                 $errors['image'] = $e->getMessage();
             }

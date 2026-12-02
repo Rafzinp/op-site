@@ -11,7 +11,7 @@ final class Page
     public const MENU = [
         'Overview' => ['/admin' => ['Dashboard', 'dashboard']],
         'Content' => ['/admin/pages' => ['Pages', 'pages'], '/admin/products' => ['Products', 'products'], '/admin/categories' => ['Product categories', 'categories'], '/admin/lookups' => ['Materials & types', 'tag']],
-        'Inbox & media' => ['/admin/quotes' => ['Quote requests', 'quotes'], '/admin/messages' => ['Contact messages', 'messages']],
+        'Inbox & media' => ['/admin/enquiries' => ['Enquiries', 'enquiries'], '/admin/quotes' => ['Quote requests', 'quotes'], '/admin/messages' => ['Contact messages', 'messages'], '/admin/media' => ['Media library', 'media']],
         'Appearance' => ['/admin/announcement' => ['Header & announcement', 'announcement']],
         'SEO & insights' => [
             '/admin/seo' => ['Page SEO', 'search'], '/admin/analytics' => ['Analytics', 'analytics'], '/admin/search-console' => ['Search Console', 'search'],
