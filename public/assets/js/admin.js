@@ -84,3 +84,41 @@ document.querySelectorAll('[data-dropzone]').forEach(function (zone) {
     zone.submit();
   });
 });
+
+/* Menu editor: add, remove, move and drag rows. Rows with both boxes empty are ignored on save. */
+(function () {
+  var list = document.querySelector('[data-menu-rows]');
+  if (!list) return;
+  function blank(row) { row.querySelectorAll('input[type=text]').forEach(function (i) { i.value = ''; }); }
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest('.menu-row');
+    if (e.target.closest('[data-add-row]')) {
+      var tpl = document.querySelector('[data-menu-template]');
+      list.appendChild(tpl.content.firstElementChild.cloneNode(true));
+      list.lastElementChild.querySelector('input').focus();
+    } else if (row && e.target.closest('[data-remove]')) {
+      row.remove();
+    } else if (row && e.target.closest('[data-move]')) {
+      var up = e.target.closest('[data-move]').dataset.move === 'up';
+      var other = up ? row.previousElementSibling : row.nextElementSibling;
+      if (other) list.insertBefore(row, up ? other : other.nextElementSibling);
+      e.target.closest('[data-move]').focus();
+    }
+  });
+  var dragging = null;
+  list.addEventListener('dragstart', function (e) {
+    dragging = e.target.closest('.menu-row');
+    if (dragging) { dragging.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); }
+  });
+  list.addEventListener('dragend', function () { if (dragging) dragging.classList.remove('dragging'); dragging = null; });
+  list.addEventListener('dragover', function (e) {
+    if (!dragging) return;
+    e.preventDefault();
+    var after = Array.prototype.find.call(list.children, function (child) {
+      if (child === dragging) return false;
+      var box = child.getBoundingClientRect();
+      return e.clientY < box.top + box.height / 2;
+    });
+    list.insertBefore(dragging, after || null);
+  });
+})();

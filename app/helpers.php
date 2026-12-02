@@ -88,3 +88,9 @@ function csv_encode(array $rows): string
     }
     return $out;
 }
+
+/** Attributes for a link from a menu: secure outside addresses do not hand the page to the other site. */
+function menu_attrs(string $url): string
+{
+    return ' href="' . e($url) . '"' . (str_starts_with($url, 'https://') ? ' rel="noopener"' : '');
+}

@@ -58,6 +58,8 @@ final class Activity
             '#^/admin/messages/(\d+)/read$#' => fn ($m) => ['Update', 'message', '#' . $m[1] . ' read status'],
             '#^/admin/messages/(\d+)/delete$#' => fn ($m) => ['Delete', 'message', '#' . $m[1]],
             '#^/admin/enquiries/(quote|message)/(\d+)/(archive|unarchive|replied)$#' => fn ($m) => [['archive' => 'Archive', 'unarchive' => 'Unarchive', 'replied' => 'Mark replied'][$m[3]], $m[1] === 'quote' ? 'quote request' : 'message', '#' . $m[2]],
+            '#^/admin/menus$#' => fn () => ['Update', 'menu', $text('menu')],
+            '#^/admin/menus/reset$#' => fn () => ['Reset', 'menu', $text('menu')],
             '#^/admin/media$#' => fn () => ['Upload', 'media', ''],
             '#^/admin/media/(\d+)/delete$#' => fn ($m) => ['Delete', 'media file', '#' . $m[1]],
             '#^/admin/mail/retry$#' => fn () => ['Retry', 'email', 'Failed emails sent again'],

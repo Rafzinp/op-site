@@ -25,3 +25,4 @@ Admin\ProductsController::routes($this);
 Admin\InboxController::routes($this);
 Admin\EnquiriesController::routes($this);
 Admin\MediaController::routes($this);
+Admin\MenusController::routes($this);

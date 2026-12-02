@@ -12,6 +12,7 @@ final class Site
     {
         $s = (new Settings($app->db))->all();
         $app->view->share('s', $s);
+        $app->view->share('menus', (new \Oslo\Data\Menus($app->db))->all());
         $meta = Seo::apply($app, $meta + ['search' => true, 'home' => false], $s);
         $features = array_filter(['ga4' => !empty($meta['ga4']), 'gtm' => !empty($meta['gtm']), 'clarity' => !empty($meta['clarity']), 'pixel' => !empty($meta['pixel'])]);
         $integrations = array_filter(['gtm' => $meta['gtm'] ?? '', 'clarity' => $meta['clarity'] ?? '', 'pixel' => $meta['pixel'] ?? '']);

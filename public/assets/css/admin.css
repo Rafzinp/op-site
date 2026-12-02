@@ -118,3 +118,9 @@ td>.pill{margin-left:4px}
 .media-item .doc{text-decoration:none;color:var(--ink);align-content:center;gap:4px}.media-item .doc .ic{width:36px;height:36px}
 .media-item strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .media-item input{min-height:36px;padding:4px 10px;font-size:13px}
+.menu-rows{display:grid;gap:8px}
+.menu-row{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1.6fr) 130px auto auto auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.menu-row.dragging{opacity:.5}.menu-row .grip{cursor:grab;color:var(--muted);user-select:none;letter-spacing:-2px}
+.menu-row input,.menu-row select{min-height:40px}.row-err{grid-column:2/-1;font-size:13px}
+.icon-btn.sm{width:36px;height:36px;border-radius:10px;font-size:16px}
+@media(max-width:860px){.menu-row{grid-template-columns:1fr 1fr}.menu-row .grip{display:none}.menu-row input{grid-column:1/-1}.row-err{grid-column:1/-1}}
