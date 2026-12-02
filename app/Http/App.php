@@ -2,6 +2,9 @@
 namespace Oslo\Http;
 
 use Oslo\Config;
+use Oslo\Data\Activity;
+use Oslo\Data\Admins;
+use Oslo\Data\Redirects;
 use Oslo\Mail\Message;
 use Oslo\Mail\Outbox;
 use Oslo\Mail\Senders;
@@ -18,6 +21,13 @@ final class App
     /** Replaced in tests to move time forward. */
     public ?\Closure $clock = null;
     public View $view;
+    /** Replaced in tests so no call leaves the machine. */
+    public ?\Oslo\Google\Http $http = null;
+
+    public function http(): \Oslo\Google\Http
+    {
+        return $this->http ??= new \Oslo\Google\CurlHttp();
+    }
 
     public function __construct(public readonly Config $config, public readonly PDO $db, public readonly Session $session)
     {
@@ -27,6 +37,16 @@ final class App
         require dirname(__DIR__) . '/routes.php';
     }
 
+    /** Google Analytics, when switched on in the admin, is the only outside script and reporting address allowed. */
+    public static function csp(bool $analytics = false): string
+    {
+        $script = $analytics ? " https://www.googletagmanager.com" : '';
+        $connect = $analytics ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : '';
+        $img = $analytics ? " https://*.google-analytics.com https://*.googletagmanager.com" : '';
+        return "default-src 'self'; script-src 'self'$script; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            . "font-src https://fonts.gstatic.com; img-src 'self' data: blob:$img; connect-src 'self'$connect; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+    }
+
     public function time(): int
     {
         return $this->clock ? ($this->clock)() : time();
@@ -34,19 +54,23 @@ final class App
 
     public function handle(Request $request): Response
     {
+        // who is signed in is read before the action: signing out ends the session
+        $actor = $request->method === 'POST' && str_starts_with($request->path, '/admin') ? $this->session->get('admin_id') : null;
         try {
             $response = $this->dispatch($request);
         } catch (\Throwable $e) {
             $this->log($e);
             $response = $this->error($request, 500, 'Something went wrong. Please try again.');
         }
+        if ($request->method === 'POST' && str_starts_with($request->path, '/admin')) {
+            $this->recordActivity($request, $response, is_int($actor) ? $actor : null);
+        }
         $response->headers += [
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             // inline styles remain in the page markup; all scripts are files on this site
-            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-                . "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            'Content-Security-Policy' => self::csp(),
         ];
         if (str_starts_with((string) $this->config->get('app.url'), 'https://')) {
             $response->headers += ['Strict-Transport-Security' => 'max-age=31536000'];
@@ -85,6 +109,13 @@ final class App
                 $this->session->set('flash', 'Your session ended, so nothing was changed. Sign in and try again.');
             }
             return Response::redirect('/admin/login');
+        }
+        if (($request->method === 'GET' || $request->method === 'HEAD') && $path !== '/admin' && !str_starts_with($path, '/admin/')) {
+            $redirects = new Redirects($this->db);
+            if ($redirect = $redirects->find($path)) {
+                $redirects->hit((int) $redirect['id']);
+                return Response::redirect($redirect['to_url'], (int) $redirect['code']);
+            }
         }
         $match = $this->router->match($request->method, $request->path);
         return $match === null
@@ -136,10 +167,37 @@ final class App
 
     public function error(Request $request, int $status, string $message): Response
     {
+        if ($status === 404 && $request->method === 'GET' && !str_starts_with($request->path, '/admin')) {
+            try {
+                (new Redirects($this->db))->miss($request->path);
+            } catch (\Throwable $e) {
+                $this->log($e);
+            }
+        }
         if ($request->wantsJson()) {
             return Response::json(['errors' => ['form' => $message]], $status);
         }
         return Response::html($this->view->render('error', ['message' => $message]), $status);
+    }
+
+    /** Writes the admin activity entry for a form that succeeded (it answered with a redirect). Never breaks the request. */
+    private function recordActivity(Request $request, Response $response, ?int $actor): void
+    {
+        try {
+            $login = rtrim($request->path, '/') === '/admin/login';
+            if (!in_array($response->status, [301, 302, 303, 307], true) || (($response->headers['Location'] ?? '') === '/admin/login' && !str_ends_with($request->path, '/logout'))) {
+                return;
+            }
+            $event = Activity::describe(rtrim($request->path, '/'), $request->post);
+            $id = $login ? $this->session->get('admin_id') : $actor;
+            if ($event === null || !is_int($id)) {
+                return;
+            }
+            $admin = (new Admins($this->db))->find($id);
+            (new Activity($this->db))->record($id, $admin['name'] ?? '', ...$event);
+        } catch (\Throwable $e) {
+            $this->log($e);
+        }
     }
 
     public function log(\Throwable $e): void

@@ -10,7 +10,14 @@ final class Site
 {
     public static function render(App $app, string $template, array $data, array $meta, int $status = 200): Response
     {
-        $app->view->share('s', (new Settings($app->db))->all());
-        return Response::html($app->view->page($template, $data, $meta + ['search' => true, 'home' => false]), $status);
+        $s = (new Settings($app->db))->all();
+        $app->view->share('s', $s);
+        $meta = Seo::apply($app, $meta + ['search' => true, 'home' => false], $s);
+        $response = Response::html($app->view->page($template, $data, $meta), $status);
+        if (!empty($meta['ga4'])) {
+            // Google Analytics needs its own script and reporting addresses
+            $response->headers['Content-Security-Policy'] = App::csp(true);
+        }
+        return $response;
     }
 }

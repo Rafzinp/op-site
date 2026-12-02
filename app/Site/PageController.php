@@ -11,7 +11,7 @@ final class PageController
         static $pages;
         $pages ??= require dirname(__DIR__, 2) . '/templates/site/pages.php';
         $meta = $pages[$path];
-        return $meta + ['search' => $path !== '/search.html'];
+        return $meta + ['search' => $path !== '/search.html', 'path' => $path];
     }
 
     public static function routes(App $app): void

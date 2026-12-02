@@ -26,6 +26,11 @@ final class SettingsController
             'contact.po_box' => ['P.O. box and city', 'optional'],
             'notify.email' => ['Send new requests and messages to', 'email'],
         ]],
+        'tracking' => ['Tracking & verification', [
+            'seo.ga4_id' => ['Google Analytics measurement ID (looks like G-ABC123XYZ, leave empty to turn off)', 'ga4'],
+            'seo.gsc_verification' => ['Google Search Console verification code (only the code from content="…")', 'gsc'],
+            'seo.default_image' => ['Default image for link previews (a page such as /assets/img/…, or a full https:// address)', 'link'],
+        ], 'Your sitemap is at /sitemap.xml: submit it in Google Search Console. Google Analytics uses cookies, so mention it in your privacy policy.'],
     ];
 
     public static function routes(App $app): void
@@ -38,8 +43,8 @@ final class SettingsController
 
     private static function show(App $app, string $screen, array $values, array $errors = [], int $status = 200): Response
     {
-        [$title, $fields] = self::SCREENS[$screen];
-        return Page::render($app, 'settings', ['screen' => $screen, 'fields' => $fields, 'values' => $values, 'errors' => $errors], $title, $status);
+        [$title, $fields, $note] = self::SCREENS[$screen] + [2 => ''];
+        return Page::render($app, 'settings', ['screen' => $screen, 'note' => $note, 'fields' => $fields, 'values' => $values, 'errors' => $errors], $title, $status);
     }
 
     private static function error(string $rule, string $value): ?string
@@ -48,13 +53,15 @@ final class SettingsController
             return 'Use 300 characters or fewer.';
         }
         if ($value === '') {
-            return $rule === 'optional' ? null : 'This is required.';
+            return in_array($rule, ['optional', 'ga4', 'gsc'], true) ? null : 'This is required.';
         }
         return match ($rule) {
             'email' => filter_var($value, FILTER_VALIDATE_EMAIL) ? null : 'Enter a valid email address.',
             'digits' => preg_match('/^\d{8,15}$/', $value) ? null : 'Use 8 to 15 digits, no spaces or +.',
             // a page on this site, or a full https address
             'link' => preg_match('#^(/(?![/\\\\])[^\s\\\\]*|https://[^\s\\\\]+)$#', $value) ? null : 'Use a page such as /products.html, or a full https:// address.',
+            'ga4' => preg_match('/^G-[A-Z0-9]{4,14}$/', $value) ? null : 'Use the ID that starts with G-, for example G-ABC123XYZ.',
+            'gsc' => preg_match('/^[A-Za-z0-9_-]{20,100}$/', $value) ? null : 'Paste only the code, not the whole tag.',
             default => null,
         };
     }

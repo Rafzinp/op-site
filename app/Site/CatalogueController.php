@@ -37,11 +37,7 @@ final class CatalogueController
         if (!$product) {
             return $app->error($req, 404, 'Page not found.');
         }
-        return Site::render($app, 'site/product', ['p' => $product], [
-            'title' => $product['name'] . ' | oslopack',
-            'description' => mb_substr($product['short_description'] ?: $product['name'] . ' from oslopack, supplied by the carton in Qatar.', 0, 160),
-            'css' => '/assets/css/pages/product.css',
-        ]);
+        return Site::render($app, 'site/product', ['p' => $product], Seo::productMeta($product));
     }
 
     /** Product facts for the request drawer and the wishlist. */

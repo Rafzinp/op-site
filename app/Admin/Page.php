@@ -13,7 +13,8 @@ final class Page
         'Collections' => ['/admin/products' => 'Products', '/admin/categories' => 'Product categories', '/admin/lookups' => 'Materials & types'],
         'Inbox' => ['/admin/quotes' => 'Quote requests', '/admin/messages' => 'Contact messages'],
         'Appearance' => ['/admin/announcement' => 'Header & announcement'],
-        'Administration' => ['/admin/account' => 'My account', '/admin/users' => 'Users', '/admin/business' => 'Business settings'],
+        'SEO' => ['/admin/seo' => 'Page SEO', '/admin/schema' => 'Schema', '/admin/redirects' => 'Redirects', '/admin/analytics' => 'Analytics', '/admin/search-console' => 'Search Console', '/admin/tracking' => 'Tracking & verification', '/admin/google' => 'Google connection'],
+        'Administration' => ['/admin/account' => 'My account', '/admin/users' => 'Users', '/admin/business' => 'Business settings', '/admin/activity' => 'Activity log'],
     ];
 
     public static function render(App $app, string $template, array $data, string $title, int $status = 200): Response

@@ -2,6 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e($description ?? '') ?>">
+<?php if (!empty($canonical)): ?><link rel="canonical" href="<?= e($canonical) ?>">
+<?php endif ?><?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>">
+<?php endif ?><?php foreach ($og ?? [] as $property => $tag): ?><meta <?= str_starts_with($property, 'og:') ? 'property' : 'name' ?>="<?= e($property) ?>" content="<?= e($tag) ?>">
+<?php endforeach ?><?php if (!empty($gsc)): ?><meta name="google-site-verification" content="<?= e($gsc) ?>">
+<?php endif ?><?php foreach ($jsonld ?? [] as $block): ?><script type="application/ld+json"><?= \Oslo\Site\Seo::json($block) ?></script>
+<?php endforeach ?><?php if (!empty($ga4)): ?><script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(rawurlencode($ga4)) ?>"></script>
+<script src="/assets/js/analytics.js" data-id="<?= e($ga4) ?>" defer></script>
+<?php endif ?>
 <meta name="csrf-token" content=""><?php /* filled by a script just before sending, so browsing needs no session */ ?>
 <meta name="form-stamp" content="<?= e(\Oslo\Security\FormGuard::stamp($app->config)) ?>">
 <link rel="icon" href="/assets/img/oslopack-logo.svg">

@@ -68,7 +68,8 @@ final class HardeningTest extends TestCase
     {
         foreach (glob(__DIR__ . '/../templates/{,*/}*.php', GLOB_BRACE) as $file) {
             $s = file_get_contents($file);
-            $this->assertDoesNotMatchRegularExpression('#<script(?![^>]*\bsrc=)[^>]*>#', $s, $file);
+            // a JSON-LD block is data, not code: the content security policy does not run it
+            $this->assertDoesNotMatchRegularExpression('#<script(?![^>]*\bsrc=)(?![^>]*type="application/ld\+json")[^>]*>#', $s, $file);
             $this->assertDoesNotMatchRegularExpression('#<[a-z][^>]*\son[a-z]+="#i', $s, $file);
         }
     }
