@@ -35,6 +35,18 @@ final class View
     /** A public page inside the shared layout. */
     public function page(string $template, array $data, array $meta): string
     {
-        return $this->render('layout', $meta + ['content' => $this->render($template, $data)]);
+        $content = $this->render($template, $data);
+        $intro = (string) ($meta['intro_html'] ?? '');
+        $extra = (string) ($meta['extra_html'] ?? '');
+        if ($intro !== '') {
+            $block = '<section class="ps ps-intro"><div class="ps-body">' . $intro . '</div></section>';
+            $content = preg_match('/<main\b[^>]*>/', $content) ? (string) preg_replace('/(<main\b[^>]*>)/', '$1' . strtr($block, ['\\' => '\\\\', '$' => '\\$']), $content, 1) : $block . $content;
+        }
+        if ($extra !== '') {
+            $block = '<section class="ps ps-extra"><div class="ps-body">' . $extra . '</div></section>';
+            $end = strrpos($content, '</main>');
+            $content = $end !== false ? substr($content, 0, $end) . $block . substr($content, $end) : $content . $block;
+        }
+        return $this->render('layout', $meta + ['content' => $content, 'sections' => $intro !== '' || $extra !== '']);
     }
 }

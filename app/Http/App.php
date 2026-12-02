@@ -146,6 +146,9 @@ final class App
             }
         }
         $match = $this->router->match($request->method, $request->path);
+        if ($match === null && ($custom = \Oslo\Site\PageController::custom($this, $request)) !== null) {
+            return $custom;
+        }
         return $match === null
             ? $this->error($request, 404, 'Page not found.')
             : $match[0]($this, $request, $match[1]);

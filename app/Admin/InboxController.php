@@ -77,7 +77,7 @@ final class InboxController
             'unread' => (new Messages($app->db))->unreadCount(),
             'failed' => (new Outbox($app->db))->failedCount(),
             'products' => (int) $app->db->query('SELECT COUNT(*) FROM products')->fetchColumn(),
-            'pages' => count(\Oslo\Site\Seo::pages()),
+            'pages' => count(\Oslo\Site\Seo::pages()) + count((new \Oslo\Data\SitePages($app->db))->published()),
             'users' => (new \Oslo\Data\Admins($app->db))->count(),
             'dates' => $dates, 'counts' => $counts,
             'activity' => array_slice((new \Oslo\Data\Activity($app->db))->page(1), 0, 8),

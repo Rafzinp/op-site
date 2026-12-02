@@ -12,7 +12,7 @@ $row = static function (array $r, array $errors, ?int $n) use ($info): string {
 <?php return (string) ob_get_clean(); };
 ?>
 <nav class="tabs" aria-label="Menus"><?php foreach (\Oslo\Data\Menus::MENUS as $key => $m): ?><a href="/admin/menus?menu=<?= e($key) ?>"<?= $key === $menu ? ' aria-current="true"' : '' ?>><?= e($m[0]) ?></a><?php endforeach ?></nav>
-<p><small><?= e($info[1]) ?> Change the order with the arrows or by dragging. To remove a link, use × or clear both of its boxes.</small></p>
+<p><small><?= e($info[1]) ?> Link to any page of the site, including the ones you add under Pages. Change the order with the arrows or by dragging. To remove a link, use × or clear both of its boxes.</small></p>
 <?php if (!empty($errors['form'])): ?><p class="err" role="alert"><?= e($errors['form']) ?></p><?php endif ?>
 <form method="post" action="/admin/menus" class="card" style="max-width:none"><?= csrf_field($app) ?><input type="hidden" name="menu" value="<?= e($menu) ?>">
 <div class="menu-rows" data-menu-rows>

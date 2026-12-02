@@ -282,26 +282,9 @@ final class ProductsController
             'related' => $typed['related'], 'types' => $typed['types'],
         ] + ($typed['slug'] !== '' ? ['slug' => $typed['slug']] : []));
         $slug = (string) $products->find($id)['slug'];
-        self::afterSlug($app, $oldSlug, $slug);
+        $oldSlug === '' || $oldSlug === $slug || (new Redirects($app->db))->addressMoved("/product/$oldSlug", "/product/$slug");
         self::saveSeo($app, $slug, $typed['meta_title'], $typed['meta_description']);
         return Page::done($app, 'Product saved. The website shows the change now.', '/admin/products');
-    }
-
-    /** A renamed address keeps working: the old one redirects to the new one, and the saved search text moves with it. */
-    private static function afterSlug(App $app, string $old, string $new): void
-    {
-        if ($old === '' || $old === $new) {
-            return;
-        }
-        $redirects = new Redirects($app->db);
-        if ($existing = $redirects->find("/product/$new")) {
-            $redirects->delete((int) $existing['id']);
-        }
-        if (!$redirects->find("/product/$old")) {
-            $redirects->add("/product/$old", "/product/$new", 301);
-        }
-        Db::run($app->db, 'DELETE FROM seo_meta WHERE path = ?', ["/product/$new"]);
-        Db::run($app->db, 'UPDATE seo_meta SET path = ? WHERE path = ?', ["/product/$new", "/product/$old"]);
     }
 
     private static function saveSeo(App $app, string $slug, string $title, string $description): void

@@ -55,6 +55,11 @@ final class SeoController
                 $urls[] = [$path, null];
             }
         }
+        foreach ((new \Oslo\Data\SitePages($app->db))->published() as $page) {
+            if (!isset($hidden["/{$page['slug']}.html"])) {
+                $urls[] = ["/{$page['slug']}.html", gmdate('Y-m-d', strtotime($page['updated_at'] . ' UTC'))];
+            }
+        }
         foreach ($app->db->query('SELECT slug, updated_at FROM products WHERE published = 1 AND deleted_at IS NULL ORDER BY slug')->fetchAll() as $p) {
             $path = '/product/' . $p['slug'];
             if (!isset($hidden[$path])) {

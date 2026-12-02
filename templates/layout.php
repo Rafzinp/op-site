@@ -22,7 +22,8 @@
 <?php if ($home): ?><link rel="stylesheet" href="/assets/css/home.css"><?php endif ?>
 <link rel="stylesheet" href="/assets/css/footer.css">
 <?php if (!$home): ?><link rel="stylesheet" href="/assets/css/catalogue.css"><?php endif ?>
-<?php if (!empty($css)): ?><link rel="stylesheet" href="<?= e($css) ?>"><?php endif ?>
+<?php if (!empty($sections)): ?><link rel="stylesheet" href="/assets/css/page-sections.css">
+<?php endif ?><?php if (!empty($css)): ?><link rel="stylesheet" href="<?= e($css) ?>"><?php endif ?>
 <link rel="stylesheet" href="/assets/css/accordion.css">
 <?php if (!empty($integrations)): ?><script type="application/json" id="oslo-integrations"><?= \Oslo\Site\Seo::json($integrations) ?></script>
 <script src="/assets/js/integrations.js" defer></script>

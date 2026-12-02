@@ -14,6 +14,11 @@ final class Site
         $app->view->share('s', $s);
         $app->view->share('menus', (new \Oslo\Data\Menus($app->db))->all());
         $meta = Seo::apply($app, $meta + ['search' => true, 'home' => false], $s);
+        if (isset($meta['path']) && isset(Seo::pages()[$meta['path']])) {
+            $text = (new \Oslo\Data\PageContent($app->db))->get($meta['path']);
+            $meta['intro_html'] = Content::html($text['intro']);
+            $meta['extra_html'] = Content::html($text['extra']);
+        }
         $features = array_filter(['ga4' => !empty($meta['ga4']), 'gtm' => !empty($meta['gtm']), 'clarity' => !empty($meta['clarity']), 'pixel' => !empty($meta['pixel'])]);
         $integrations = array_filter(['gtm' => $meta['gtm'] ?? '', 'clarity' => $meta['clarity'] ?? '', 'pixel' => $meta['pixel'] ?? '']);
         // custom code from the admin runs with a one-time nonce, and the sites it loads scripts from are allowed

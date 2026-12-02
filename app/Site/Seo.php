@@ -44,6 +44,9 @@ final class Seo
         foreach (self::pages() as $path => $page) {
             $entries[$path] = ['kind' => 'Page', 'label' => $path === '/index.html' ? 'Home' : self::plain($page['title']), 'title' => $page['title'], 'description' => $page['description'], 'noindex' => in_array($path, self::NOINDEX, true)];
         }
+        foreach ((new \Oslo\Data\SitePages($db))->published() as $page) {
+            $entries["/{$page['slug']}.html"] = ['kind' => 'Page', 'label' => $page['title'], 'title' => $page['title'] . self::SUFFIX, 'description' => Content::excerpt($page['content']), 'noindex' => false];
+        }
         foreach ($db->query('SELECT slug, name, short_description FROM products WHERE published = 1 AND deleted_at IS NULL ORDER BY name')->fetchAll() as $p) {
             $d = self::productDefaults($p);
             $entries['/product/' . $p['slug']] = ['kind' => 'Product', 'label' => $p['name']] + $d + ['noindex' => false];
@@ -118,7 +121,7 @@ final class Seo
         $hidden = ($s['seo.hide_site'] ?? '0') === '1';
         $canonical = self::url($app, $s, self::canonicalPath($path));
         $image = self::absolute($app, $o['image'] !== '' ? $o['image'] : (($meta['image'] ?? '') !== '' ? $meta['image'] : ($s['seo.default_image'] ?? '')), $s);
-        $noindex = (bool) $o['noindex'] || in_array($path, self::NOINDEX, true);
+        $noindex = (bool) $o['noindex'] || in_array($path, self::NOINDEX, true) || !empty($meta['force_noindex']);
 
         return array_merge($meta, [
             'title' => $title,

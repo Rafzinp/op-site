@@ -73,6 +73,23 @@ final class Redirects
         $this->dismiss($from);
     }
 
+    /** An address was renamed: the old one redirects to the new one, and the search text saved for it moves along. */
+    public function addressMoved(string $oldPath, string $newPath): void
+    {
+        if ($oldPath === '' || $oldPath === $newPath) {
+            return;
+        }
+        // a redirect that would now point at itself goes away
+        if ($existing = $this->find($newPath)) {
+            $this->delete((int) $existing['id']);
+        }
+        if (!$this->find($oldPath)) {
+            $this->add($oldPath, $newPath, 301);
+        }
+        Db::run($this->db, 'DELETE FROM seo_meta WHERE path = ?', [$newPath]);
+        Db::run($this->db, 'UPDATE seo_meta SET path = ? WHERE path = ?', [$newPath, $oldPath]);
+    }
+
     public function delete(int $id): void
     {
         Db::run($this->db, 'DELETE FROM redirects WHERE id = ?', [$id]);
