@@ -124,6 +124,10 @@ final class RolesTest extends TestCase
         $this->actingAsRole('Uploader');
         $this->assertSame(200, $this->get('/admin/media')->status);
         $this->assertSame(403, $this->post("/admin/media/$mediaId/delete")->status);
+        foreach (["{$mediaId}abc", "{$mediaId}%20", "{$mediaId}.0", "x{$mediaId}"] as $odd) {
+            $this->assertSame(403, $this->post("/admin/media/$odd/delete")->status, $odd);
+        }
+        $this->assertSame('manage_media', \Oslo\Security\Permissions::required('POST', "/admin/media/{$mediaId}abc/delete"));
         $this->assertSame(1, $this->count_('SELECT COUNT(*) FROM media'));
         $this->makeRole('Uploader and remover', ['upload_files', 'manage_media']);
         $this->session->remove('admin_id');
@@ -331,6 +335,29 @@ final class RolesTest extends TestCase
         // and cannot change their own role
         $this->assertSame(422, $this->post("/admin/users/$me/role", ['role' => '2'])->status);
         $this->assertSame(0, (new Admins($this->db))->find($me)['is_admin'] ? 1 : 0);
+    }
+
+    public function test_inviting_again_never_changes_the_role_of_an_existing_invitation(): void
+    {
+        // an administrator whose invitation has not been accepted yet
+        $pending = $this->makeAdmin('pending-admin@example.test', true, 1);
+        $this->db->exec("UPDATE admin_users SET password_hash = '' WHERE id = $pending");
+        $this->makeRole('People manager', ['manage_users']);
+        $this->actingAsRole('People manager', 'hr@example.test');
+        $r = $this->post('/admin/users/invite', ['name' => 'Pending', 'email' => 'pending-admin@example.test', 'role' => '2']);
+        $this->assertSame(422, $r->status);
+        $this->assertStringContainsString('Only an administrator can invite another administrator', $r->body);
+        $this->assertSame(1, (int) $this->db->query("SELECT role_id FROM admin_users WHERE id = $pending")->fetchColumn());
+        // an administrator can send the link again, and the role stays as it was
+        $this->session->remove('admin_id');
+        $this->actingAsRole('Administrator', 'boss@example.test');
+        $this->assertSame(303, $this->post('/admin/users/invite', ['name' => 'Pending', 'email' => 'pending-admin@example.test', 'role' => '2'])->status);
+        $this->assertSame(1, (int) $this->db->query("SELECT role_id FROM admin_users WHERE id = $pending")->fetchColumn());
+        // and a pending non-administrator keeps their role too
+        $ed = $this->makeAdmin('pending-ed@example.test', true, 2);
+        $this->db->exec("UPDATE admin_users SET password_hash = '' WHERE id = $ed");
+        $this->post('/admin/users/invite', ['name' => 'Ed', 'email' => 'pending-ed@example.test', 'role' => '3']);
+        $this->assertSame(2, (int) $this->db->query("SELECT role_id FROM admin_users WHERE id = $ed")->fetchColumn());
     }
 
     public function test_changing_a_role_works_filters_and_protects_the_last_administrator(): void

@@ -60,12 +60,14 @@ final class UsersController
         $existing = $errors ? null : $admins->byEmail($values['email']);
         if ($existing && $existing['password_hash'] !== '') {
             $errors['email'] = 'That person already has an account.';
+        } elseif ($existing && !empty($admins->find((int) $existing['id'])['is_admin']) && empty((new AdminAuth($app))->user()['is_admin'])) {
+            $errors['email'] = 'Only an administrator can invite another administrator.';
         }
         if ($errors) {
             return self::index($app, $errors, $values, 422);
         }
+        // inviting again only sends a new link: the role of an existing account is changed on the Users list, with its safety rules
         $id = $existing ? (int) $existing['id'] : $admins->create($values['name'], $values['email'], '', (int) $role['id']);
-        $existing && $admins->setRole($id, (int) $role['id']);
         $admins->setActive($id, true);
         $token = (new Tokens($app->db))->issue('invite', $id, 72 * 3600);
         $app->mail(new Message(Admins::normalize($values['email']), 'You are invited to the oslopack admin',

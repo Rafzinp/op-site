@@ -26,7 +26,8 @@ final class Permissions
     private const RULES = [
         [null, '#^/admin$#', 'any'],
         [null, '#^/admin/(account|login|logout|forgot|set-password)(/|$)#', 'any'],
-        ['POST', '#^/admin/media/\d+/delete$#', 'manage_media'],
+        // any segment: the router accepts "1abc" as an id, so the rule must not be narrower than the router
+        ['POST', '#^/admin/media/[^/]+/delete$#', 'manage_media'],
         [null, '#^/admin/media(/|$)#', 'upload_files'],
         [null, '#^/admin/(pages|page-content)(/|$)#', 'edit_pages'],
         [null, '#^/admin/(products|categories|lookups)(/|$)#', 'manage_products'],
