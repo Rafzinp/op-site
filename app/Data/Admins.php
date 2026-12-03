@@ -18,14 +18,38 @@ final class Admins
         return Db::run($this->db, 'SELECT * FROM admin_users WHERE email = ?', [self::normalize($email)])->fetch() ?: null;
     }
 
+    /** The admin with the role and the capabilities it gives. */
     public function find(int $id): ?array
     {
-        return Db::run($this->db, 'SELECT * FROM admin_users WHERE id = ?', [$id])->fetch() ?: null;
+        $user = Db::run($this->db, 'SELECT a.*, r.name AS role_name, r.is_admin FROM admin_users a JOIN roles r ON r.id = a.role_id WHERE a.id = ?', [$id])->fetch();
+        if (!$user) {
+            return null;
+        }
+        $user['is_admin'] = (bool) $user['is_admin'];
+        $user['caps'] = Db::run($this->db, 'SELECT capability FROM role_capabilities WHERE role_id = ?', [$user['role_id']])->fetchAll(PDO::FETCH_COLUMN);
+        return $user;
     }
 
-    public function all(): array
+    /** @return list<array<string,mixed>> */
+    public function all(int $roleId = 0): array
     {
-        return $this->db->query('SELECT id, name, email, active, password_hash <> \'\' AS has_password FROM admin_users ORDER BY name, id')->fetchAll();
+        return Db::run($this->db, 'SELECT a.id, a.name, a.email, a.active, a.password_hash <> \'\' AS has_password, a.role_id, r.name AS role_name, r.is_admin, a.last_login_at
+            FROM admin_users a JOIN roles r ON r.id = a.role_id' . ($roleId > 0 ? ' WHERE a.role_id = ?' : '') . ' ORDER BY a.name, a.id', $roleId > 0 ? [$roleId] : [])->fetchAll();
+    }
+
+    public function activeAdministrators(): int
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM admin_users a JOIN roles r ON r.id = a.role_id WHERE r.is_admin = 1 AND a.active = 1')->fetchColumn();
+    }
+
+    public function setRole(int $id, int $roleId): void
+    {
+        Db::run($this->db, 'UPDATE admin_users SET role_id = ?, session_version = session_version + 1 WHERE id = ?', [$roleId, $id]);
+    }
+
+    public function touchLogin(int $id): void
+    {
+        Db::run($this->db, 'UPDATE admin_users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?', [$id]);
     }
 
     public function count(): int
@@ -33,10 +57,10 @@ final class Admins
         return (int) $this->db->query('SELECT COUNT(*) FROM admin_users')->fetchColumn();
     }
 
-    public function create(string $name, string $email, string $password = ''): int
+    public function create(string $name, string $email, string $password = '', int $roleId = 1): int
     {
-        Db::run($this->db, 'INSERT INTO admin_users (name, email, password_hash) VALUES (?, ?, ?)',
-            [$name, self::normalize($email), $password === '' ? '' : password_hash($password, PASSWORD_DEFAULT)]);
+        Db::run($this->db, 'INSERT INTO admin_users (name, email, password_hash, role_id) VALUES (?, ?, ?, ?)',
+            [$name, self::normalize($email), $password === '' ? '' : password_hash($password, PASSWORD_DEFAULT), $roleId]);
         return (int) $this->db->lastInsertId();
     }
 

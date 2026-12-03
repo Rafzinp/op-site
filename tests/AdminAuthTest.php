@@ -101,7 +101,7 @@ final class AdminAuthTest extends TestCase
     public function test_invite_creates_a_user_who_can_set_a_password(): void
     {
         $this->actingAsAdmin();
-        $this->assertSame(303, $this->post('/admin/users/invite', ['name' => 'Sam', 'email' => 'sam@example.test'])->status);
+        $this->assertSame(303, $this->post('/admin/users/invite', ['name' => 'Sam', 'email' => 'sam@example.test', 'role' => '2'])->status);
         $token = $this->lastMailToken();
         $this->post('/admin/set-password', ['token' => $token, 'password' => 'sams-long-password']);
         $this->post('/admin/logout');
@@ -119,7 +119,7 @@ final class AdminAuthTest extends TestCase
     public function test_disabling_revokes_unused_links(): void
     {
         $this->actingAsAdmin();
-        $this->post('/admin/users/invite', ['name' => 'Sam', 'email' => 'sam@example.test']);
+        $this->post('/admin/users/invite', ['name' => 'Sam', 'email' => 'sam@example.test', 'role' => '2']);
         $token = $this->lastMailToken();
         $id = $this->count_("SELECT id FROM admin_users WHERE email = 'sam@example.test'");
         $this->post("/admin/users/$id/active", ['active' => '0']);

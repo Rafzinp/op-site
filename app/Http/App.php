@@ -132,11 +132,15 @@ final class App
         $path = rtrim($request->path, '/') ?: '/';
         if (($path === '/admin' || str_starts_with($path, '/admin/'))
             && !in_array($path, ['/admin/login', '/admin/forgot', '/admin/set-password', '/admin/setup', '/admin/setup/database', '/admin/setup/import'], true)
-            && (new AdminAuth($this))->user() === null) {
+            && ($admin = (new AdminAuth($this))->user()) === null) {
             if ($request->method === 'POST') {
                 $this->session->set('flash', 'Your session ended, so nothing was changed. Sign in and try again.');
             }
             return Response::redirect('/admin/login');
+        }
+        // a signed-in person needs the right role for the address: an address nobody listed needs an administrator
+        if (isset($admin) && $admin !== null && !\Oslo\Security\Permissions::allows($admin, $request->method, $path)) {
+            return \Oslo\Admin\Page::render($this, 'forbidden', [], 'No access', 403);
         }
         if (($request->method === 'GET' || $request->method === 'HEAD') && $path !== '/admin' && !str_starts_with($path, '/admin/')) {
             $redirects = new Redirects($this->db);

@@ -76,16 +76,34 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
 
     protected const PASSWORD = 'correct-horse-battery';
 
-    protected function makeAdmin(string $email = 'admin@example.test', bool $active = true): int
+    protected function makeAdmin(string $email = 'admin@example.test', bool $active = true, int $roleId = 1): int
     {
-        $this->db->prepare('INSERT INTO admin_users (name, email, password_hash, active) VALUES (?, ?, ?, ?)')
-            ->execute(['Admin', $email, password_hash(self::PASSWORD, PASSWORD_DEFAULT), (int) $active]);
+        $this->db->prepare('INSERT INTO admin_users (name, email, password_hash, active, role_id) VALUES (?, ?, ?, ?, ?)')
+            ->execute(['Admin', $email, password_hash(self::PASSWORD, PASSWORD_DEFAULT), (int) $active, $roleId]);
         return (int) $this->db->lastInsertId();
     }
 
-    protected function actingAsAdmin(string $email = 'admin@example.test'): array
+    /** Signs in a person whose role is the one with this name (Administrator, Editor, Sales, Viewer, or one a test made). */
+    protected function actingAsRole(string $role, string $email = 'person@example.test'): array
     {
-        $id = $this->makeAdmin($email);
+        $roleId = (int) $this->db->query('SELECT id FROM roles WHERE name = ' . $this->db->quote($role))->fetchColumn();
+        return $this->actingAsAdmin($email, $roleId);
+    }
+
+    /** A role that may do exactly these things. */
+    protected function makeRole(string $name, array $caps): int
+    {
+        $this->db->prepare('INSERT INTO roles (name, is_admin) VALUES (?, 0)')->execute([$name]);
+        $id = (int) $this->db->lastInsertId();
+        foreach ($caps as $cap) {
+            $this->db->prepare('INSERT INTO role_capabilities (role_id, capability) VALUES (?, ?)')->execute([$id, $cap]);
+        }
+        return $id;
+    }
+
+    protected function actingAsAdmin(string $email = 'admin@example.test', int $roleId = 1): array
+    {
+        $id = $this->makeAdmin($email, true, $roleId);
         (new \Oslo\Security\AdminAuth($this->app))->establish((new \Oslo\Data\Admins($this->db))->find($id));
         return ['id' => $id, 'email' => $email];
     }

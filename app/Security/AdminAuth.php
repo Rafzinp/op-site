@@ -29,6 +29,7 @@ final class AdminAuth
             return false;
         }
         $limiter->clear('admin-login', $key);
+        (new Admins($this->app->db))->touchLogin((int) $user['id']);
         $this->establish($user);
         return true;
     }

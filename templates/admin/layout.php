@@ -27,7 +27,7 @@
       <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-label="Menu" aria-controls="side" aria-expanded="false"><?= admin_icon('menu') ?></button>
       <span class="grow"></span>
       <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><span class="when-light"><?= admin_icon('moon') ?></span><span class="when-dark"><?= admin_icon('sun') ?></span></button>
-      <form method="post" action="/admin/logout" class="chip"><?= csrf_field($app) ?><span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($user['name'], 0, 1))) ?></span><span class="who"><b><?= e($user['name']) ?></b><small>Administrator</small></span><button class="link">Sign out</button></form>
+      <form method="post" action="/admin/logout" class="chip"><?= csrf_field($app) ?><span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($user['name'], 0, 1))) ?></span><span class="who"><b><?= e($user['name']) ?></b><small><?= e($user['role_name'] ?? 'Administrator') ?></small></span><button class="link">Sign out</button></form>
     </header>
     <main><h1><?= e($title) ?></h1>
 <?php else: ?>
