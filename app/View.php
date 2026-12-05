@@ -36,17 +36,20 @@ final class View
     public function page(string $template, array $data, array $meta): string
     {
         $content = $this->render($template, $data);
-        $intro = (string) ($meta['intro_html'] ?? '');
-        $extra = (string) ($meta['extra_html'] ?? '');
-        if ($intro !== '') {
-            $block = '<section class="ps ps-intro"><div class="ps-body">' . $intro . '</div></section>';
-            $content = preg_match('/<main\b[^>]*>/', $content) ? (string) preg_replace('/(<main\b[^>]*>)/', '$1' . strtr($block, ['\\' => '\\\\', '$' => '\\$']), $content, 1) : $block . $content;
+        // added text and sections go right inside <main>: the intro and top sections first, the rest at the end
+        $text = static fn (string $key, string $class): string => ($meta[$key] ?? '') !== '' ? '<section class="ps ' . $class . '"><div class="ps-body">' . $meta[$key] . '</div></section>' : '';
+        $top = $text('intro_html', 'ps-intro') . ($meta['top_html'] ?? '');
+        $bottom = $text('extra_html', 'ps-extra') . ($meta['bottom_html'] ?? '');
+        if ($top !== '') {
+            $content = preg_match('/<main\b[^>]*>/', $content) ? (string) preg_replace('/(<main\b[^>]*>)/', '$1' . strtr($top, ['\\' => '\\\\', '$' => '\\$']), $content, 1) : $top . $content;
         }
-        if ($extra !== '') {
-            $block = '<section class="ps ps-extra"><div class="ps-body">' . $extra . '</div></section>';
+        if ($bottom !== '') {
             $end = strrpos($content, '</main>');
-            $content = $end !== false ? substr($content, 0, $end) . $block . substr($content, $end) : $content . $block;
+            $content = $end !== false ? substr($content, 0, $end) . $bottom . substr($content, $end) : $content . $bottom;
         }
-        return $this->render('layout', $meta + ['content' => $content, 'sections' => $intro !== '' || $extra !== '']);
+        if (!empty($meta['preview'])) {
+            $content .= '<p class="ps-preview" role="status">Preview of unsaved changes. Visitors do not see this.</p>';
+        }
+        return $this->render('layout', $meta + ['content' => $content, 'sections' => $top . $bottom !== '' || !empty($meta['preview'])]);
     }
 }

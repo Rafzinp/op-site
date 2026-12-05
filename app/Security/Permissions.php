@@ -29,7 +29,7 @@ final class Permissions
         // any segment: the router accepts "1abc" as an id, so the rule must not be narrower than the router
         ['POST', '#^/admin/media/[^/]+/delete$#', 'manage_media'],
         [null, '#^/admin/media(/|$)#', 'upload_files'],
-        [null, '#^/admin/(pages|page-content)(/|$)#', 'edit_pages'],
+        [null, '#^/admin/(pages|page-content|sections|preview)(/|$)#', 'edit_pages'],
         [null, '#^/admin/(products|categories|lookups)(/|$)#', 'manage_products'],
         [null, '#^/admin/(enquiries|quotes|messages|mail)(/|$)#', 'manage_enquiries'],
         [null, '#^/admin/(menus|announcement|social)(/|$)#', 'manage_menus'],

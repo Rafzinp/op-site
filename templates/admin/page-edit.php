@@ -10,7 +10,8 @@ $field = fn (string $name, string $label, array $more = []) => $view->render('ad
 <?= $field('meta_description', 'Search description', ['type' => 'textarea', 'hint' => 'Leave empty to use the start of the content.', 'count' => [120, 160], 'attrs' => 'maxlength="300"']) ?>
 <strong>Search readiness <?= count(array_filter(array_column($checks, 1))) ?>/<?= count($checks) ?></strong>
 <?= $view->render('admin/_checklist', ['checks' => $checks]) ?>
-<button>Save page</button></form>
-<?php if ($p['id']): ?><p style="margin-top:16px"><a href="/admin/pages">Back to Pages</a> · <a href="/<?= e($p['slug']) ?>.html" target="_blank" rel="noopener"><?= $p['published'] ? 'View on the website' : 'Preview' ?></a></p>
+<?php if ($p['id']): ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><?php endif ?>
+<div class="tools"><button>Save page</button><button formaction="/admin/preview/page" formtarget="_blank">Preview</button></div></form>
+<?php if ($p['id']): ?><p style="margin-top:16px"><a href="/admin/pages">Back to Pages</a> · <a href="/admin/sections?path=<?= e(rawurlencode("/{$p['slug']}.html")) ?>">Sections</a> · <a href="/<?= e($p['slug']) ?>.html" target="_blank" rel="noopener"><?= $p['published'] ? 'View on the website' : 'Preview' ?></a></p>
 <?php if ($p['deleted_at'] === null): ?><form method="post" action="/admin/pages/<?= (int) $p['id'] ?>/trash" style="margin-top:8px"><?= csrf_field($app) ?><button class="danger">Move to trash</button></form><?php endif ?>
 <?php else: ?><p style="margin-top:16px"><a href="/admin/pages">Back to Pages</a></p><?php endif ?>

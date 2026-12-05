@@ -28,3 +28,4 @@ Admin\EnquiriesController::routes($this);
 Admin\MediaController::routes($this);
 Admin\MenusController::routes($this);
 Admin\SocialController::routes($this);
+Admin\SectionsController::routes($this);

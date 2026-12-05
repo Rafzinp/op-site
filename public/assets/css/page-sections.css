@@ -7,3 +7,20 @@
 .ps-body>:first-child{margin-top:0}
 .ps-extra{padding-bottom:40px}
 @media(max-width:1000px){.ps{padding:28px 24px 0}.ps-extra{padding-bottom:28px}}
+/* sections added in the admin */
+.ps-s{padding-bottom:8px}
+.ps-s:last-child{padding-bottom:40px}
+.ps-fig{margin:0}.ps-fig img{display:block;max-width:100%;height:auto;border-radius:14px}
+.ps-fig figcaption{margin-top:10px;font-size:14px;color:var(--muted,#5b6472)}
+.ps-banner,.ps-cta{border-radius:20px;background:var(--band,#eef4fa);color:var(--ink,#14181f);overflow:hidden}
+.ps-banner{display:flex;align-items:stretch;flex-wrap:wrap}
+.ps-banner>div{flex:1 1 320px;padding:40px;align-self:center}
+.ps-banner>img{flex:1 1 320px;min-width:0;width:100%;max-height:360px;object-fit:cover}
+.ps-cta{padding:44px 24px;text-align:center}
+.ps-banner h2,.ps-cta h2{margin:0;font-size:clamp(26px,3vw,36px);font-weight:300;letter-spacing:-.03em;line-height:1.15}
+.ps-banner p,.ps-cta p{margin:12px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.ps-btn{display:inline-flex;align-items:center;min-height:48px;margin-top:20px;padding:0 24px;border-radius:12px;background:#101b3c;color:#fff;font-weight:600;text-decoration:none}
+.ps-btn:hover{background:#254a8c}
+.ps-btn:focus-visible{outline:2px solid #254a8c;outline-offset:2px}
+.ps-preview{position:sticky;bottom:0;z-index:70;margin:0;padding:12px 16px;background:#e8702a;color:#14181f;font-size:14px;font-weight:600;text-align:center}
+@media(max-width:1000px){.ps-banner>div{padding:28px 24px}}

@@ -1,0 +1,10 @@
+CREATE TABLE page_sections (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  path VARCHAR(190) NOT NULL,
+  place VARCHAR(6) NOT NULL DEFAULT 'bottom',
+  sort INT NOT NULL,
+  type VARCHAR(30) NOT NULL,
+  data MEDIUMTEXT NOT NULL,
+  visible TINYINT(1) NOT NULL DEFAULT 1,
+  KEY page_sections_order (path, sort)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

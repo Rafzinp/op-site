@@ -14,5 +14,5 @@ $view_url = \Oslo\Site\Seo::canonicalPath($path); ?>
 <label class="checks"><input type="checkbox" name="noindex" value="1"<?= !empty($v['noindex']) ? ' checked' : '' ?>> Hide this page from Google and other search engines</label>
 <strong>Search readiness <?= count(array_filter(array_column($checks, 1))) ?>/<?= count($checks) ?></strong>
 <?= $view->render('admin/_checklist', ['checks' => $checks]) ?>
-<button>Save</button></form>
-<p style="margin-top:16px"><a href="/admin/pages">Back to Pages</a> · <a href="<?= e($view_url) ?>" target="_blank" rel="noopener">View on the website</a> · <a href="/admin/schema/edit?path=<?= e(rawurlencode($path)) ?>">Schema</a></p>
+<div class="tools"><button>Save</button><button formaction="/admin/preview/page-content" formtarget="_blank">Preview</button></div></form>
+<p style="margin-top:16px"><a href="/admin/pages">Back to Pages</a> · <a href="/admin/sections?path=<?= e(rawurlencode($path)) ?>">Sections</a> · <a href="<?= e($view_url) ?>" target="_blank" rel="noopener">View on the website</a> · <a href="/admin/schema/edit?path=<?= e(rawurlencode($path)) ?>">Schema</a></p>

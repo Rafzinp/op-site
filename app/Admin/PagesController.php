@@ -165,6 +165,7 @@ final class PagesController
         $id = $pages->save($existing ? (int) $existing['id'] : null, $v['slug'], $v['title'], $v['content'], (bool) $v['published']);
         if ($existing && $existing['slug'] !== $v['slug']) {
             (new Redirects($app->db))->addressMoved("/{$existing['slug']}.html", "/{$v['slug']}.html");
+            (new \Oslo\Data\PageSections($app->db))->move("/{$existing['slug']}.html", "/{$v['slug']}.html");
         }
         $path = "/{$v['slug']}.html";
         Db::run($app->db, 'INSERT INTO seo_meta (path, title, description) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE title = VALUES(title), description = VALUES(description)', [$path, $v['meta_title'], $v['meta_description']]);

@@ -58,6 +58,7 @@ final class Activity
             '#^/admin/messages/(\d+)/read$#' => fn ($m) => ['Update', 'message', '#' . $m[1] . ' read status'],
             '#^/admin/messages/(\d+)/delete$#' => fn ($m) => ['Delete', 'message', '#' . $m[1]],
             '#^/admin/enquiries/(quote|message)/(\d+)/(archive|unarchive|replied)$#' => fn ($m) => [['archive' => 'Archive', 'unarchive' => 'Unarchive', 'replied' => 'Mark replied'][$m[3]], $m[1] === 'quote' ? 'quote request' : 'message', '#' . $m[2]],
+            '#^/admin/sections$#' => fn () => in_array($text('do'), ['save', 'reset'], true) ? ['Update', 'page sections', $text('path')] : null,
             '#^/admin/page-content$#' => fn () => ['Update', 'page content', $text('path')],
             '#^/admin/pages/new$#' => fn () => ['Create', 'page', $text('title')],
             '#^/admin/pages/(\d+)$#' => fn ($m) => ['Update', 'page', $text('title') ?: '#' . $m[1]],

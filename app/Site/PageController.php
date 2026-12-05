@@ -24,10 +24,16 @@ final class PageController
         if (!$page) {
             return null;
         }
-        $draft = !$page['published'];
-        if ($draft && (new \Oslo\Security\AdminAuth($app))->user() === null) {
+        if (!$page['published'] && (new \Oslo\Security\AdminAuth($app))->user() === null) {
             return null;
         }
+        return self::show($app, $page);
+    }
+
+    /** One page written in the admin; also used to preview it before saving. */
+    public static function show(App $app, array $page): Response
+    {
+        $draft = !$page['published'];
         $title = $page['title'] . \Oslo\Site\Seo::SUFFIX;
         $response = Site::render($app, 'site/custom-page', ['page' => $page, 'html' => \Oslo\Site\Content::html($page['content']), 'draft' => $draft], [
             'title' => $title, 'description' => \Oslo\Site\Content::excerpt($page['content']), 'path' => "/{$page['slug']}.html",
