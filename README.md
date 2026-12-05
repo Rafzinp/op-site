@@ -77,4 +77,4 @@ Five products show different prices on the old pages and import hidden. Set them
 Customer request history ("My requests"), reviews, editing the built-in text of pages other than Home (you can add text and sections above and below them), newsletter and saved drafts.
 
 ## GitHub Pages
-The old GitHub Pages preview serves `main`. This layout moves the static files into `backup/`, so **do not merge it into `main`** until the Pages source has been changed or the preview is no longer needed.
+GitHub Pages cannot run PHP. The preview at the repository's Pages address shows the earlier static site in `backup/static-v1/`: the root `index.html` forwards there, and `404.html` forwards old addresses. It does not show the admin or anything changed in it.
