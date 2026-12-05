@@ -2,7 +2,7 @@
   "name": "oslopack",
   "private": true,
   "scripts": {
-    "test:js": "node --test tests/js/request-rules.test.mjs",
+    "test:js": "node --test tests/js/request-rules.test.mjs tests/js/search.test.mjs",
     "package": "bin/package"
   },
   "devDependencies": {

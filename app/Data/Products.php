@@ -20,7 +20,7 @@ final class Products
     }
 
     /** @return array{items: array, total: int, hasMore: bool} items are cumulative up to the requested page */
-    public function search(ProductQuery $query): array
+    public function search(ProductQuery $query, ?int $limit = null): array
     {
         $where = [self::LIVE];
         $params = [];
@@ -43,7 +43,7 @@ final class Products
         }
         $from = ' FROM products p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN materials m ON m.id = p.material_id WHERE ' . implode(' AND ', $where);
         $total = (int) Db::run($this->db, 'SELECT COUNT(*)' . $from, $params)->fetchColumn();
-        $limit = $query->page * $this->perPage();
+        $limit ??= $query->page * $this->perPage();
         $items = Db::run($this->db, 'SELECT p.*' . $from . ' ORDER BY ' . ProductQuery::SORTS[$query->sort][1] . " LIMIT $limit", $params)->fetchAll();
         return ['items' => $this->withSizes($items), 'total' => $total, 'hasMore' => $total > $limit];
     }

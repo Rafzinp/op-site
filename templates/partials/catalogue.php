@@ -4,7 +4,7 @@ $active = $query->category !== null || $query->materials || $query->types;
 $link = static fn (array $params): string => '/products.html' . ($params ? '?' . http_build_query($params) : '');
 ?>
 <form class="pad cat-form" method="get" action="/products.html">
-<div class="cat-bar"><input type="search" name="q" value="<?= e($query->q) ?>" placeholder="Search products" aria-label="Search products" class="page-search">
+<div class="cat-bar"><div class="sx-box page-search"><input type="search" name="q" value="<?= e($query->q) ?>" placeholder="Search products" aria-label="Search products" autocomplete="off"></div>
 <span class="mono" role="status"><?= (int) $result['total'] ?> product<?= $result['total'] === 1 ? '' : 's' ?></span>
 <label class="cat-sort">Sort by <select name="sort"><?php foreach (\Oslo\Data\ProductQuery::SORTS as $key => [$label]): ?><option value="<?= e($key) ?>"<?= $query->sort === $key ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label></div>
 <div class="cat-layout">

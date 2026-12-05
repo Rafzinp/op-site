@@ -22,6 +22,27 @@
   }
 
   var search = head.querySelector('.hd-s');
+
+  // desktop: the search button opens a field in place; pages with their own search field just focus it
+  var find = head.querySelector('a.hd-ib[href="/search.html"]');
+  var field = search ? search.querySelector('input') : document.querySelector('.sb input[type=search]');
+  if (find && field) {
+    var shut = function () { head.classList.remove('find'); if (search) find.setAttribute('aria-expanded', 'false'); };
+    if (search) find.setAttribute('aria-expanded', 'false');
+    find.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // opening in a new tab still works
+      e.preventDefault();
+      if (head.classList.contains('find')) return shut();
+      if (search) { head.classList.add('find'); find.setAttribute('aria-expanded', 'true'); }
+      field.focus();
+    });
+    if (search) {
+      search.addEventListener('keydown', function (e) { if (e.key === 'Escape' && head.classList.contains('find')) { e.preventDefault(); shut(); find.focus(); } });
+      document.addEventListener('pointerdown', function (e) { if (!search.contains(e.target) && !find.contains(e.target)) shut(); });
+      addEventListener('pagehide', shut);
+    }
+  }
+
   if (!search) return;
   var last = scrollY, queued = false;
   function update() {
