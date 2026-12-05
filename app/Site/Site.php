@@ -23,6 +23,12 @@ final class Site
         if (isset($meta['path'])) {
             $sections = $app->preview['sections'] ?? (new \Oslo\Data\PageSections($app->db))->all($meta['path']);
             $builtIn = isset(Seo::pages()[$meta['path']]);
+            if ($meta['path'] === '/index.html') {
+                // the home page places all its blocks and sections itself
+                $data['blocks'] = $sections ?: Sections::homeDefaults();
+                $sections = [];
+                $meta['has_sections'] = true;
+            }
             $meta['top_html'] = $builtIn ? Sections::html($app->view, $sections, 'top') : '';
             $meta['bottom_html'] = Sections::html($app->view, $sections, $builtIn ? 'bottom' : null);
         }

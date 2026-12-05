@@ -50,6 +50,6 @@ final class View
         if (!empty($meta['preview'])) {
             $content .= '<p class="ps-preview" role="status">Preview of unsaved changes. Visitors do not see this.</p>';
         }
-        return $this->render('layout', $meta + ['content' => $content, 'sections' => $top . $bottom !== '' || !empty($meta['preview'])]);
+        return $this->render('layout', $meta + ['content' => $content, 'sections' => $top . $bottom !== '' || !empty($meta['has_sections']) || !empty($meta['preview'])]);
     }
 }

@@ -1,0 +1,2 @@
+<?php /** @var array $d */ ?>
+<section class="pad sec about" style="margin-top:64px"><div><h2 class="l"><?= e($d['heading']) ?></h2><?php if ($d['button'] !== '' && $d['url'] !== ''): ?><a class="btn"<?= menu_attrs($d['url']) ?> style="margin-top:24px"><?= e($d['button']) ?></a><?php endif ?></div><div class="v"><?php foreach ([1, 2] as $n): ?><div><span class="mono" style="color:var(--ink)"><?= e($d["title$n"]) ?></span><p><?= e($d["text$n"]) ?></p></div><?php endforeach ?></div></section>

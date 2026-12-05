@@ -19,7 +19,13 @@ final class Sections
 
     public static function types(string $path): array
     {
-        return self::TYPES;
+        return $path === '/index.html' ? HomeBlocks::TYPES + self::TYPES : self::TYPES;
+    }
+
+    /** The home page as the website came: every block, shown, in the original order. */
+    public static function homeDefaults(): array
+    {
+        return array_map(static fn (string $type, array $data): array => ['type' => $type, 'place' => 'bottom', 'visible' => 1, 'data' => $data], array_keys(HomeBlocks::DEFAULTS), HomeBlocks::DEFAULTS);
     }
 
     public static function blank(string $type): array
@@ -41,6 +47,14 @@ final class Sections
             }
             $out[] = ['type' => $type, 'place' => ($row['place'] ?? '') === 'top' ? 'top' : 'bottom', 'visible' => ($row['visible'] ?? '') === '1' ? 1 : 0, 'data' => $data];
         }
+        if ($path === '/index.html') {
+            // a home block is never lost: one that was not sent comes back hidden
+            foreach (self::homeDefaults() as $block) {
+                if (!in_array($block['type'], array_column($out, 'type'), true)) {
+                    $out[] = ['visible' => 0] + $block;
+                }
+            }
+        }
         return $out;
     }
 
@@ -48,7 +62,11 @@ final class Sections
     public static function errors(string $path, array $sections): array
     {
         $types = self::types($path);
-        $errors = count($sections) > self::MAX ? ['form' => 'A page can have up to ' . self::MAX . ' sections.'] : [];
+        $errors = count($sections) > self::MAX + count(HomeBlocks::TYPES) ? ['form' => 'A page can have up to ' . self::MAX . ' sections.'] : [];
+        $blocks = array_filter(array_column($sections, 'type'), static fn (string $t): bool => isset(HomeBlocks::TYPES[$t]));
+        if (count($blocks) !== count(array_unique($blocks))) {
+            $errors['form'] = 'A home page block can appear only once.';
+        }
         foreach ($sections as $i => $s) {
             if (!isset($types[$s['type']])) {
                 $errors['form'] = 'That kind of section cannot be used on this page.';

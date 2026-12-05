@@ -1,0 +1,2 @@
+<?php /** @var array $d */ ?>
+<section class="pad sec faq"><div><h2 class="l"><?= e($d['heading']) ?></h2><?php if ($d['button'] !== '' && $d['url'] !== ''): ?><a class="btn"<?= menu_attrs($d['url']) ?> style="margin-top:20px"><?= e($d['button']) ?></a><?php endif ?></div><div class="ls"><?php foreach (\Oslo\Site\Sections::lines($d['items'], 2) as $i => [$question, $answer]): ?><div class="acc<?= $i === 0 ? ' open' : '' ?>"><div class="ah"><?= e($question) ?></div><p><?= e($answer) ?></p></div><?php endforeach ?></div></section>

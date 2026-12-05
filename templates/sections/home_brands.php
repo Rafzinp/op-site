@@ -1,0 +1,2 @@
+<?php /** @var array $d */ ?>
+<section class="pad sec" id="brands"><h2 class="l"><?= e($d['heading']) ?></h2><div class="bg"><?php foreach (\Oslo\Site\Sections::lines($d['logos'], 3) as $i => [$src, $name, $size]): ?><?php $wh = preg_match('/^(\d{1,4})x(\d{1,3})$/', $size, $m) ? $m : null; ?><div class="bl"><img loading="lazy" decoding="async" alt="<?= e($name) ?>" src="<?= e($src) ?>" style="height:<?= $wh ? (int) $wh[2] : 32 ?>px"<?= $wh ? ' width="' . (int) $wh[1] . '" height="' . (int) $wh[2] . '"' : '' ?>></div><?php endforeach ?></div></section>

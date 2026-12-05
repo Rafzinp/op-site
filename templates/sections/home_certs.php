@@ -1,0 +1,2 @@
+<?php /** @var array $d */ ?>
+<section class="pad sec"><div class="cert"><h2 class="l"><?= e($d['heading']) ?></h2><div class="c"><?php foreach (\Oslo\Site\Sections::lines($d['items'], 5) as $i => [$src, $alt, $title, $text, $size]): ?><?php $wh = preg_match('/^(\d{1,4})x(\d{1,4})$/', $size, $m) ? ' width="' . (int) $m[1] . '" height="' . (int) $m[2] . '"' : ''; ?><div class="cc"><img loading="lazy" decoding="async" alt="<?= e($alt) ?>" src="<?= e($src) ?>"<?= $wh ?>><div><b><?= e($title) ?></b><span><?= e($text) ?></span></div></div><?php endforeach ?></div></div></section>

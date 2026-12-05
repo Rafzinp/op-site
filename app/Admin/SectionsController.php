@@ -58,7 +58,11 @@ final class SectionsController
     private static function edit(App $app, Request $req): Response
     {
         $path = $req->param('path');
-        return self::label($app, $path) === null ? $app->error($req, 404, 'Page not found.') : self::form($app, $path, (new PageSections($app->db))->all($path));
+        if (self::label($app, $path) === null) {
+            return $app->error($req, 404, 'Page not found.');
+        }
+        $saved = (new PageSections($app->db))->all($path);
+        return self::form($app, $path, $saved ?: ($path === '/index.html' ? Sections::homeDefaults() : []));
     }
 
     private static function form(App $app, string $path, array $sections, array $errors = [], int $status = 200, bool $unsaved = false): Response
@@ -82,6 +86,10 @@ final class SectionsController
         $sections = Sections::fromPost($path, $req->post['s'] ?? []);
         [$do, $at] = explode(':', $req->input('do') . ':');
         $at = (int) $at;
+        if ($do === 'reset' && $path === '/index.html') {
+            $store->delete($path);
+            return Page::done($app, 'The original home page is back.', $back);
+        }
         if ($do === 'save') {
             if ($errors = Sections::errors($path, $sections)) {
                 return self::form($app, $path, $sections, $errors, 422);
