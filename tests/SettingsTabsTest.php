@@ -22,11 +22,11 @@ final class SettingsTabsTest extends TestCase
         $this->actingAsAdmin();
         $r = $this->get('/admin/settings');
         $this->assertSame([302, '/admin/settings/general'], [$r->status, $r->headers['Location']]);
-        $tabs = ['general', 'business', 'hours', 'social', 'footer', 'reading', 'seo', 'tracking', 'scripts', 'email'];
+        $tabs = ['general', 'business', 'hours', 'footer', 'reading', 'seo', 'tracking', 'scripts', 'email'];
         foreach ($tabs as $tab) {
             $page = $this->get("/admin/settings/$tab");
             $this->assertSame(200, $page->status, $tab);
-            foreach (['General', 'Contact', 'Business hours', 'Social', 'Footer', 'Reading', 'SEO', 'Integrations', 'Scripts', 'Email', 'Google', 'Schema'] as $label) {
+            foreach (['General', 'Contact', 'Business hours', 'Footer', 'Reading', 'SEO', 'Integrations', 'Scripts', 'Email', 'Google', 'Schema'] as $label) {
                 $this->assertStringContainsString(">$label</a>", $page->body, "$tab shows $label");
             }
             $this->assertStringContainsString('<a href="/admin/settings/' . $tab . '" aria-current="true">', $page->body);
@@ -48,7 +48,7 @@ final class SettingsTabsTest extends TestCase
 
     public function test_the_screens_need_a_signed_in_admin(): void
     {
-        foreach (['general', 'hours', 'social', 'footer', 'reading', 'seo', 'scripts', 'email'] as $tab) {
+        foreach (['general', 'hours', 'footer', 'reading', 'seo', 'scripts', 'email'] as $tab) {
             $this->assertSame(302, $this->get("/admin/settings/$tab")->status, $tab);
             $this->assertSame(302, $this->save($tab, ['site_name' => 'x'])->status, $tab);
         }
@@ -68,20 +68,13 @@ final class SettingsTabsTest extends TestCase
         $this->assertSame(422, $this->save('general', ['site_name' => '', 'site_tagline' => '', 'site_description' => ''])->status);
     }
 
-    public function test_business_hours_and_social_links_show_in_the_footer_and_in_the_organization_data(): void
+    public function test_business_hours_show_in_the_footer(): void
     {
         $this->actingAsAdmin();
         $this->save('hours', ['hours_days_1' => 'Sunday to Thursday', 'hours_time_1' => '8:00 AM to 5:00 PM', 'hours_days_2' => 'Friday', 'hours_time_2' => '']);
-        $this->save('social', ['social_instagram' => 'https://www.instagram.com/oslopack', 'social_linkedin' => '', 'social_facebook' => 'https://www.facebook.com/oslopack']);
         $home = $this->get('/')->body;
         $this->assertStringContainsString('Sunday to Thursday: 8:00 AM to 5:00 PM', $home);
         $this->assertStringNotContainsString('Friday:', $home);
-        $this->assertStringContainsString('<a href="https://www.instagram.com/oslopack" rel="noopener" target="_blank">Instagram</a>', $home);
-        $this->assertStringNotContainsString('>LinkedIn</a>', $home);
-        $this->assertStringContainsString('"sameAs":["https://www.instagram.com/oslopack","https://www.facebook.com/oslopack"]', $home);
-        $this->assertSame(422, $this->save('social', ['social_instagram' => 'http://insecure.test', 'social_linkedin' => '', 'social_facebook' => ''])->status);
-        $this->assertSame(422, $this->save('social', ['social_instagram' => 'javascript:alert(1)', 'social_linkedin' => '', 'social_facebook' => ''])->status);
-        $this->assertSame(422, $this->save('social', ['social_instagram' => 'https://x.test/"><script>', 'social_linkedin' => '', 'social_facebook' => ''])->status);
     }
 
     public function test_footer_headline_and_copyright(): void

@@ -31,3 +31,10 @@
 .yk-fg.yk-fg4{grid-template-columns:repeat(4,1fr)}
 @media(max-width:1000px){.yk-fg.yk-fg4{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.yk-fg.yk-fg4>div:first-child{grid-column:auto}}
+/* social icons: header top bar, phone menu and footer */
+.soc{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+.yk-fb .soc a,.hd-top .soc a,.hd-menu .soc a{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px}
+.soc a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.soc a svg .f{fill:currentColor;stroke:none}
+.soc img{width:20px;height:20px;object-fit:contain}
+.hd-foot .soc{display:flex;margin-left:-12px}

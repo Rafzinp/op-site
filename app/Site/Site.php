@@ -13,6 +13,7 @@ final class Site
         $s = (new Settings($app->db))->all();
         $app->view->share('s', $s);
         $app->view->share('menus', (new \Oslo\Data\Menus($app->db))->all());
+        $app->view->share('socials', (new \Oslo\Data\SocialLinks($app->db))->enabled());
         $meta = Seo::apply($app, $meta + ['search' => true, 'home' => false], $s);
         if (isset($meta['path']) && isset(Seo::pages()[$meta['path']])) {
             $text = (new \Oslo\Data\PageContent($app->db))->get($meta['path']);

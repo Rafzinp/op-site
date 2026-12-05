@@ -47,11 +47,6 @@ final class SettingsController
             'hours.days_2' => ['Second row: days', 'hours', ['hint' => 'For example Friday and Saturday.']],
             'hours.time_2' => ['Second row: hours', 'hours', ['hint' => 'For example Closed.']],
         ], 'Shown in the footer of the website. Leave a row empty to hide it.', 'Business hours'],
-        'social' => ['Settings', [
-            'social.instagram' => ['Instagram address', 'https'],
-            'social.linkedin' => ['LinkedIn address', 'https'],
-            'social.facebook' => ['Facebook address', 'https'],
-        ], 'Shown in the footer and sent to search engines as your official profiles. Use full https:// addresses.', 'Social'],
         'footer' => ['Settings', [
             'footer.tagline' => ['Footer headline', 'text'],
             'footer.copyright' => ['Copyright text (after the year)', 'text'],

@@ -13,7 +13,7 @@ final class Page
         'Overview' => ['/admin' => ['Dashboard', 'dashboard']],
         'Content' => ['/admin/pages' => ['Pages', 'pages'], '/admin/products' => ['Products', 'products'], '/admin/categories' => ['Product categories', 'categories'], '/admin/lookups' => ['Materials & types', 'tag']],
         'Inbox & media' => ['/admin/enquiries' => ['Enquiries', 'enquiries'], '/admin/quotes' => ['Quote requests', 'quotes'], '/admin/messages' => ['Contact messages', 'messages'], '/admin/media' => ['Media library', 'media']],
-        'Appearance' => ['/admin/menus' => ['Menus', 'menus'], '/admin/announcement' => ['Header & announcement', 'announcement']],
+        'Appearance' => ['/admin/menus' => ['Menus', 'menus'], '/admin/social' => ['Social links', 'share'], '/admin/announcement' => ['Header & announcement', 'announcement']],
         'SEO & insights' => [
             '/admin/seo' => ['Page SEO', 'search'], '/admin/analytics' => ['Analytics', 'analytics'], '/admin/search-console' => ['Search Console', 'search'],
             '/admin/redirects' => ['Redirects', 'redirects'], '/admin/schema' => ['Schema', 'schema'], '/admin/google' => ['Google connection', 'google'],
