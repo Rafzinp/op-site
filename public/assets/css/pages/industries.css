@@ -1,0 +1,5 @@
+body{max-width:1280px;margin:0 auto;color:var(--ink);background:#fff}
+.pad{padding:0 82px}
+.tile{position:relative;background:var(--tile);border-radius:14px;overflow:hidden;aspect-ratio:4/3}.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10%}
+.ic{display:block}.ic h3{margin-top:16px}.ic p{font-size:14px;color:var(--muted);line-height:1.6;margin-top:6px}.ic .go{font-size:14px;font-weight:600;display:block;margin-top:12px}@media(hover:hover){.ic:hover h3{color:var(--blue)}}.ic:focus-visible h3{color:var(--blue)}
+@media(max-width:1000px){.pad{padding:0 24px}}

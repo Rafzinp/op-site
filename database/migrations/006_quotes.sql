@@ -1,0 +1,35 @@
+CREATE TABLE quote_requests (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reference VARCHAR(20) NULL UNIQUE,
+  submission_key CHAR(36) NOT NULL UNIQUE,
+  source VARCHAR(10) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'Pending',
+  name VARCHAR(80) NOT NULL,
+  company VARCHAR(120) NOT NULL DEFAULT '',
+  email VARCHAR(190) NULL,
+  phone VARCHAR(30) NOT NULL,
+  area VARCHAR(120) NOT NULL DEFAULT '',
+  needed_by DATE NULL,
+  note TEXT NOT NULL,
+  lpo VARCHAR(40) NOT NULL DEFAULT '',
+  custom_printing TINYINT(1) NOT NULL DEFAULT 0,
+  estimate_qar DECIMAL(12,2) NOT NULL DEFAULT 0,
+  has_unpriced TINYINT(1) NOT NULL DEFAULT 0,
+  quoted_total DECIMAL(12,2) NULL,
+  artwork_path VARCHAR(80) NULL,
+  artwork_name VARCHAR(150) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY quote_status (status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE quote_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  request_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NULL,
+  name VARCHAR(120) NOT NULL,
+  size VARCHAR(40) NOT NULL DEFAULT '',
+  lid VARCHAR(40) NOT NULL DEFAULT '',
+  quantity INT UNSIGNED NOT NULL,
+  unit_price DECIMAL(10,2) NULL,
+  FOREIGN KEY (request_id) REFERENCES quote_requests(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

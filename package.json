@@ -1,15 +1,11 @@
 {
-  "name": "oslopack-site",
+  "name": "oslopack",
   "private": true,
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "serve": "python3 -m http.server 8080",
-    "serve:dist": "python3 -m http.server 8081 -d dist"
+    "test:js": "node --test tests/js/request-rules.test.mjs tests/js/search.test.mjs",
+    "package": "bin/package"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2",
-    "html-minifier-terser": "^7.2.0",
-    "sharp": "^0.35.6",
-    "svgo": "^4.1.0"
+    "esbuild": "^0.28.2"
   }
 }

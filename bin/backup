@@ -1,0 +1,51 @@
+#!/usr/bin/env php
+<?php
+// usage: bin/backup [private-folder]   cron daily. Keeps the 14 newest sets.
+require __DIR__ . '/../vendor/autoload.php';
+$config = Oslo\Config::load(getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php');
+$dir = rtrim($argv[1] ?? $config->get('app.storage') . '/backups', '/');
+$public = realpath($config->get('app.public'));
+if (!is_dir($dir) && !mkdir($dir, 0700, true)) {
+    fwrite(STDERR, "Cannot create $dir\n");
+    exit(1);
+}
+if (str_starts_with(realpath($dir) . '/', $public . '/')) {
+    fwrite(STDERR, "Refusing to write backups inside the public folder.\n");
+    exit(1);
+}
+parse_str(str_replace(';', '&', substr($config->get('db.dsn'), strpos($config->get('db.dsn'), ':') + 1)), $dsn);
+$stamp = gmdate('Ymd-His');
+$options = ['--single-transaction', '--no-tablespaces', '--default-character-set=utf8mb4'];
+foreach (['host' => 'host', 'port' => 'port', 'unix_socket' => 'socket'] as $key => $flag) {
+    if (!empty($dsn[$key])) {
+        $options[] = "--$flag={$dsn[$key]}";
+    }
+}
+if ($config->get('db.user') !== '') {
+    $options[] = '--user=' . $config->get('db.user');
+}
+// the password goes through the environment so it never shows in the process list
+putenv('MYSQL_PWD=' . $config->get('db.password'));
+$sql = "$dir/db-$stamp.sql";
+$command = 'mysqldump ' . implode(' ', array_map('escapeshellarg', $options)) . ' --result-file=' . escapeshellarg($sql) . ' ' . escapeshellarg($dsn['dbname']);
+passthru($command, $status);
+if ($status !== 0 || !filesize($sql)) {
+    fwrite(STDERR, "Database dump failed.\n");
+    exit(1);
+}
+$storage = $config->get('app.storage');
+@mkdir("$storage/artwork", 0700, true);
+$tar = "$dir/files-$stamp.tar.gz";
+passthru(sprintf('tar -czf %s -C %s artwork -C %s uploads', escapeshellarg($tar), escapeshellarg($storage), escapeshellarg($public)), $status);
+if ($status !== 0) {
+    fwrite(STDERR, "File archive failed.\n");
+    exit(1);
+}
+chmod($sql, 0600);
+chmod($tar, 0600);
+foreach (['db-*.sql', 'files-*.tar.gz'] as $pattern) {
+    $files = glob("$dir/$pattern");
+    rsort($files);
+    array_map('unlink', array_slice($files, 14));
+}
+echo "Saved $sql and $tar\n";

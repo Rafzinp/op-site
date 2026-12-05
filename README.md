@@ -1,77 +1,80 @@
-# oslopack-site
+# oslopack
 
-Static HTML build of the oslopack website design (from the Doop canvas). No framework: plain HTML, CSS and a little JavaScript. The source runs as it is; a small build step makes a minified copy for deployment.
+The oslopack website and admin in plain PHP with MySQL or MariaDB. No framework.
 
-## Run it
+| Folder | Contents |
+|---|---|
+| `app/` | PHP code: HTTP, admin, public pages, data, mail, security |
+| `templates/` | Page, admin and email templates |
+| `public/` | The only web-visible folder (`index.php`, assets, uploads) |
+| `database/` | Migrations and import choices |
+| `bin/` | `migrate`, `create-admin`, `import-content`, `send-mail`, `backup`, `check-host`, `package` |
+| `tests/` | PHPUnit and JavaScript tests |
+| `storage/` | Private runtime files (not in git) |
+| `backup/static-v1/` | The earlier static HTML site, unchanged (git tag `static-v1`) |
+| `deployments/` | Local deployed copy (not in git) |
+| `docs/` | [Deployment guide](docs/DEPLOY.md), design and plans |
 
-Open `index.html` in a browser, or serve the folder so paths behave like production:
+## Develop
 
 ```bash
-python3 -m http.server 8080
-# then open http://localhost:8080
+composer install
 ```
-
-## Build for deployment
 
 ```bash
 npm install
 ```
 
+Copy `config.example.php` to `config.php` and edit it (for local use: `app.url` `http://localhost:8090`, `mail.driver` `file`). Then:
+
 ```bash
-npm run build
+php bin/migrate
 ```
 
-This writes a minified copy to `dist/` (ignored by git). The `v2/` design draft is not included. Deploy `dist/`, and keep editing the source files. Only assets that a page, stylesheet or script names by file name are copied, so write file names out in full instead of building them from pieces in JavaScript. Preview the result with `npm run serve:dist` at http://localhost:8081.
-
-## Pages
-
-| File | Page |
-|---|---|
-| `index.html` | Home, with the sub-brands section (Oslo Pack, Safe Pack, Oslo Fresh, Oslo Soft) |
-| `product.html` | Product detail (Paper cup 8 oz) |
-| `blog.html`, `blog-article.html` | Blog index and sample article |
-| `request-for-quote.html`, `thank-you.html`, `quotes-history.html` | Quote pages |
-| `wishlist.html`, `reviews.html` | Account and social proof |
-| `about.html`, `contact.html`, `faqs.html` | Company and help |
-| `shipping-policy.html`, `refund-policy.html`, `privacy-policy.html`, `terms.html` | Policies |
-
-## Add to request (no payment)
-
-Product cards, the product page and the blog article have an **Add to request** button that opens a right-side drawer:
-
-1. Product and quantity (options, stepper, quick picks, live estimate)
-2. Review and send (edit quantities, contact name, WhatsApp, delivery area, note)
-3. Sent (reference number and next steps)
-
-Wire it to any button with `data-add="cup|box|bag|bagasse"`. Any element with `data-open-request` opens the review step, and `data-request-count` shows the item count.
-
-The drawer keeps the request in `localStorage` only. **Nothing is sent anywhere yet.** To go live, post the items and contact details to your backend or support inbox inside the `send` case of `assets/js/request-drawer.js`.
-
-## Structure
-
+```bash
+php bin/import-content backup/static-v1
 ```
-assets/css/header.css    shared announcement bar, header, search row, mobile menu
-assets/js/header.js      menu open/close, hide-on-scroll search row
-assets/css/home.css      homepage styles
-assets/js/home.js        homepage motion, marquee, wishlist hearts, quick add
-assets/css/chrome.css    tokens, buttons, footer and responsive grids for the other pages
-assets/css/drawer.css    request drawer
-assets/js/site.js        click-through for [data-href] cards
-assets/js/request-drawer.js
-assets/img/              logo, product photos, brand logos
-scripts/build.mjs        minified build into dist/
+
+```bash
+php bin/create-admin "Your Name" you@example.com
 ```
+
+```bash
+php -d upload_max_filesize=25M -d post_max_size=26M -S localhost:8090 -t public public/index.php
+```
+
+Tests need an empty database named `oslo_test` (set `OSLO_TEST_DSN` in `phpunit.xml` for your socket). They erase it.
+
+```bash
+vendor/bin/phpunit
+```
+
+```bash
+npm run test:js
+```
+
+## What the admin manages
+Products (drafts, trash, copy, bulk actions, export), categories, materials and types; text on the built-in pages and new pages of your own; menus and the announcement bar; quote requests and contact messages in one inbox; the media library; SEO titles, structured data and redirects; Google Analytics and Search Console; settings, outside tools and email; users, roles and an activity log. Sign in at `/admin`.
+
+Only give the "Change site settings" permission to people you would make an administrator. It allows adding scripts to the public pages and changing the mail server that receives password reset links.
+
+## Search
+The search fields list matching products while you type (`GET /api/search`). Without JavaScript they open the results page.
+
+## Sessions
+- Browsing the public site sets no cookie. A session starts on the contact page, in the admin, or when a form is about to be sent.
+- Admins are signed out after 60 minutes idle or 12 hours in total.
+- Changing a password, disabling a user or "Sign out other devices" ends sessions at once.
+- The cookie is HttpOnly and SameSite=Lax; on HTTPS it is Secure with the `__Host-` prefix. Session files stay in `storage/sessions`.
 
 ## Responsive layouts
+Give a grid the `g` class and set its desktop columns with `style="--cols:1fr 1fr"`. Below 1000px it becomes one column unless it has a modifier: `g-t2`, `g-m`, `g-p`, `g-2`, `g-3` or `g-4`. See `public/assets/css/chrome.css`.
 
-Outside the homepage, give a grid the `g` class and set its desktop columns with `style="--cols:1fr 1fr"`. Below 1000px it becomes one column unless it also has a modifier: `g-t2` (two, then one on phones), `g-m` (unchanged until 700px), `g-p` (product cards: three, then two), `g-2` or `g-3` (fixed count), `g-4` (unchanged). The rules are in `assets/css/chrome.css`.
+## Prices to choose
+Five products show different prices on the old pages and import hidden. Set them in the admin, or put choices in `database/seed/price-choices.json` before the first import, for example `{"kraft-lunch-box": 210, "bagasse-burger-box": null}` (`null` means "Price on request").
 
-## Header
+## Not yet built
+Customer request history ("My requests"), reviews, structured editors for industries, brands, FAQs and blog posts (you can add text above and below those pages), newsletter and saved drafts.
 
-The header markup is repeated in every page (there are no HTML includes), so a navigation change must be made in each file. Below 1100px it shows the menu button, logo, request list and a search row; the menu is a native `<dialog>`. `search.html` leaves the search row out because it has its own field.
-
-## Notes
-
-- `search.html` filters only its few static sample products. Real search needs product data.
-- Copy, prices, authors, reviews and quote numbers are placeholders from the design.
-- `request-for-quote.html` is the static design of the full quote form.
+## GitHub Pages
+The old GitHub Pages preview serves `main`. This layout moves the static files into `backup/`, so **do not merge it into `main`** until the Pages source has been changed or the preview is no longer needed.

@@ -1,0 +1,15 @@
+CREATE TABLE email_outbox (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(40) NOT NULL DEFAULT '',
+  recipient VARCHAR(190) NOT NULL,
+  subject VARCHAR(250) NOT NULL,
+  body TEXT NOT NULL,
+  reply_to VARCHAR(190) NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'pending',
+  attempts INT NOT NULL DEFAULT 0,
+  claimed_at DATETIME NULL,
+  last_error VARCHAR(500) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  sent_at DATETIME NULL,
+  KEY outbox_status (status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

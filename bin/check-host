@@ -1,0 +1,10 @@
+#!/usr/bin/env php
+<?php
+// Command-line PHP can have different limits from the web server: the /admin/setup page shows the web server's.
+require __DIR__ . '/../vendor/autoload.php';
+$file = getenv('OSLO_CONFIG') ?: __DIR__ . '/../config.php';
+$checks = Oslo\HostCheck::run(is_file($file) ? Oslo\Config::load($file) : null);
+foreach ($checks as $c) {
+    echo ($c['ok'] ? 'OK    ' : 'FAIL  ') . $c['label'] . ($c['detail'] !== '' ? " ({$c['detail']})" : '') . "\n";
+}
+exit(in_array(false, array_column($checks, 'ok'), true) ? 1 : 0);

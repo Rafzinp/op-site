@@ -1,0 +1,3 @@
+<dl><?php foreach (['Name' => $m['name'], 'Email' => $m['email'], 'Company' => $m['company'], 'Topic' => $m['topic'], 'Received (UTC)' => $m['created_at'], 'Message' => $m['message']] as $label => $value): ?><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd><?php endforeach ?></dl>
+<div class="tools" style="margin-top:20px"><form method="post" action="/admin/messages/<?= (int) $m['id'] ?>/read"><?= csrf_field($app) ?><input type="hidden" name="read" value="0"><button>Mark unread</button></form>
+<form method="post" action="/admin/messages/<?= (int) $m['id'] ?>/delete" data-confirm="Delete this message? This cannot be undone."><?= csrf_field($app) ?><button class="danger">Delete</button></form></div>
