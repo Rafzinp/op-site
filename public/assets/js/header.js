@@ -21,6 +21,20 @@
     addEventListener('pagehide', close); // never restore an open menu from the back/forward cache
   }
 
+  // desktop dropdowns: mouse over, click or tap the arrow; Escape or leaving closes
+  [].forEach.call(head.querySelectorAll('.hd-dd'), function (drop) {
+    var toggle = drop.querySelector('button'), hovered = 0;
+    var set = function (open) { drop.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    document.documentElement.classList.add('dd-js');
+    drop.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovered = Date.now(); set(true); } });
+    drop.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') set(false); });
+    toggle.addEventListener('click', function () { set(!drop.classList.contains('open') || Date.now() - hovered < 400); });
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drop.classList.contains('open')) { e.preventDefault(); set(false); toggle.focus(); } });
+    drop.addEventListener('focusout', function (e) { if (e.relatedTarget && !drop.contains(e.relatedTarget)) set(false); });
+    document.addEventListener('pointerdown', function (e) { if (!drop.contains(e.target)) set(false); });
+    addEventListener('pagehide', function () { set(false); });
+  });
+
   var search = head.querySelector('.hd-s');
 
   // desktop: the search button opens a field in place; pages with their own search field just focus it

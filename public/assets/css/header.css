@@ -72,7 +72,7 @@ html:has(.hd-menu[open]){overflow:hidden}
 .hd-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line,#e4e8ee);font-size:13px;color:var(--muted,#5b6472)}
 .hd-foot a{justify-content:flex-start;font-size:15px;color:var(--ink,#14181f);font-weight:600}
 
-.hd-ib:focus-visible,.hd-menu :focus-visible,.hd-top a:focus-visible,.hd-logo:focus-visible,.hd-nav a:focus-visible,.hd-s button:focus-visible{outline:2px solid var(--blue,#254a8c);outline-offset:-2px}
+.hd-ib:focus-visible,.hd-menu :focus-visible,.hd-top a:focus-visible,.hd-logo:focus-visible,.hd-nav a:focus-visible,.hd-dd>button:focus-visible,.hd-s button:focus-visible{outline:2px solid var(--blue,#254a8c);outline-offset:-2px}
 
 @media(min-width:1100px){
   html{scroll-padding-top:90px}
@@ -87,6 +87,15 @@ html:has(.hd-menu[open]){overflow:hidden}
   .hd-nav a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
   .hd-nav a:hover,.hd-nav a[aria-current=page]{color:var(--blue,#254a8c)}
   .hd-nav a[aria-current=page]{font-weight:600}
+  /* dropdowns: opened by header.js; without it, by hover and keyboard focus */
+  .hd-dd{position:relative;display:flex;align-items:center;gap:2px}
+  .hd-dd>button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:24px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+  .hd-dd>button:hover{color:var(--blue,#254a8c)}
+  .hd-dd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hd-dd>ul{display:none;position:absolute;top:100%;left:-14px;z-index:50;min-width:220px;max-height:70vh;overflow-y:auto;margin:0;padding:8px;list-style:none;border:1px solid var(--line,#e4e8ee);border-radius:14px;background:#fff;box-shadow:0 16px 40px rgba(16,27,60,.18)}
+  .hd-dd.open>ul,html:not(.dd-js) .hd-dd:hover>ul,html:not(.dd-js) .hd-dd:focus-within>ul{display:block}
+  .hd-nav .hd-dd li a{padding:0 12px;border-radius:8px;white-space:normal}
+  .hd-nav .hd-dd li a:hover{background:var(--band,#eef4fa)}
   .hd-act{gap:10px}
   .hd-ib{border:1px solid var(--ink,#14181f)}
   .hd-ib i{top:-7px;right:-7px}
