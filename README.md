@@ -54,7 +54,7 @@ npm run test:js
 ```
 
 ## What the admin manages
-Products (drafts, trash, copy, bulk actions, export), categories, materials and types; text on the built-in pages and new pages of your own; menus and the announcement bar; quote requests and contact messages in one inbox; the media library; SEO titles, structured data and redirects; Google Analytics and Search Console; settings, outside tools and email; users, roles and an activity log. Sign in at `/admin`.
+Products (drafts, trash, copy, bulk actions, export), categories, materials and types; new pages of your own, sections on any page and every block of the home page, with preview before saving; text on the built-in pages; header, dropdown and footer menus, social media links and the announcement bar; quote requests and contact messages in one inbox; the media library; SEO titles, structured data and redirects; Google Analytics and Search Console; settings, outside tools and email; users, roles and an activity log. Sign in at `/admin`.
 
 Only give the "Change site settings" permission to people you would make an administrator. It allows adding scripts to the public pages and changing the mail server that receives password reset links.
 
@@ -74,7 +74,7 @@ Give a grid the `g` class and set its desktop columns with `style="--cols:1fr 1f
 Five products show different prices on the old pages and import hidden. Set them in the admin, or put choices in `database/seed/price-choices.json` before the first import, for example `{"kraft-lunch-box": 210, "bagasse-burger-box": null}` (`null` means "Price on request").
 
 ## Not yet built
-Customer request history ("My requests"), reviews, structured editors for industries, brands, FAQs and blog posts (you can add text above and below those pages), newsletter and saved drafts.
+Customer request history ("My requests"), reviews, editing the built-in text of pages other than Home (you can add text and sections above and below them), newsletter and saved drafts.
 
 ## GitHub Pages
 The old GitHub Pages preview serves `main`. This layout moves the static files into `backup/`, so **do not merge it into `main`** until the Pages source has been changed or the preview is no longer needed.

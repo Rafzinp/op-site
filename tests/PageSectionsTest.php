@@ -123,6 +123,17 @@ final class PageSectionsTest extends TestCase
         $this->assertSame(404, $this->post('/admin/preview/sections', ['path' => '/no-such.html'])->status);
     }
 
+    public function test_a_picture_in_use_cannot_be_removed_from_under_a_section_or_a_social_link(): void
+    {
+        $this->actingAsAdmin();
+        $this->page();
+        $this->save('/offers.html', [$this->section('image', ['image' => '/uploads/media/a.webp'])]);
+        (new \Oslo\Data\SocialLinks($this->db))->save(null, ['platform' => 'custom', 'label' => 'Shop', 'url' => 'https://example.com', 'icon_path' => '/uploads/social/b.webp', 'in_header' => 1, 'in_footer' => 1, 'enabled' => 1]);
+        $media = new \Oslo\Data\Media($this->db);
+        $this->assertSame(['a section on /offers.html'], $media->usedBy('/uploads/media/a.webp'));
+        $this->assertSame(['social link Shop'], $media->usedBy('/uploads/social/b.webp'));
+    }
+
     public function test_only_people_who_may_edit_pages_can_use_sections_and_preview(): void
     {
         $this->page();

@@ -23,7 +23,7 @@ final class PageSections
             $this->delete($path);
             foreach (array_values($sections) as $i => $s) {
                 Db::run($this->db, 'INSERT INTO page_sections (path, place, sort, type, data, visible) VALUES (?, ?, ?, ?, ?, ?)',
-                    [$path, $s['place'], $i + 1, $s['type'], json_encode($s['data'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $s['visible']]);
+                    [$path, $s['place'], $i + 1, $s['type'], json_encode($s['data'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $s['visible']]);
             }
             $this->db->commit();
         } catch (\Throwable $e) {

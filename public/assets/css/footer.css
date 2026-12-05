@@ -38,3 +38,11 @@
 .soc a svg .f{fill:currentColor;stroke:none}
 .soc img{width:20px;height:20px;object-fit:contain}
 .hd-foot .soc{display:flex;margin-left:-12px}
+/* the top bar stays on one line however many icons it carries */
+@media(min-width:1100px){
+  .hd-top:has(.soc){grid-template-columns:minmax(0,1fr) auto auto;padding:0 48px}
+  .hd-top:has(.soc)>span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .hd-top>.hd-links{white-space:nowrap}
+  .hd-top .soc{flex-wrap:nowrap;gap:0}
+  .hd-top .soc a{width:32px}
+}
