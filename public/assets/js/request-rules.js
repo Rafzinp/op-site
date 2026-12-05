@@ -7,6 +7,12 @@
     return saved || (defs && Object.prototype.hasOwnProperty.call(defs, id) && defs[id].name) || (Object.prototype.hasOwnProperty.call(OLD, id) ? OLD[id] : id.replace(/-/g, ' '));
   };
   var rules = {
+    // Before the drawer is drawn: the saved list (once), the products asked for, and whatever has been liked by now.
+    // A wishlist that cannot be fetched must not keep the visitor from their request list.
+    prepare: function (sync, load, ids, wished) {
+      return sync().then(function () { return load(ids); })
+        .then(function () { return load(wished()).catch(function () {}); });
+    },
     nameFor: nameFor,
     // readable names of the wanted products that are not available
     missing: function (ids, has) { return ids.filter(function (id) { return !has(id); }).map(function (id) { return nameFor(id, '', null); }); },

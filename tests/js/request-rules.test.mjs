@@ -56,3 +56,28 @@ test('products saved by the old site are still named when they are removed', () 
 test('products that could not be added are named', () => {
   assert.deepEqual(rules.missing(['a-lid', 'cup', 'b'], (id) => id === 'b'), ['a lid', 'Paper cup 8 oz']);
 });
+
+// the saved list is synced once per page; hearts clicked after that must still be loaded before the drawer is drawn
+const drawerLoader = () => {
+  const known = [];
+  return { known, sync: async () => {}, load: async (ids) => { known.push(...ids.filter((id) => !known.includes(id))); } };
+};
+
+test('products liked after the page loaded are fetched before the drawer opens', async () => {
+  const { known, sync, load } = drawerLoader();
+  let wished = [];
+  await rules.prepare(sync, load, [], () => wished);
+  wished = ['liked-later'];
+  await rules.prepare(sync, load, ['added'], () => wished);
+  assert.deepEqual(known, ['added', 'liked-later']);
+});
+
+test('a wishlist that cannot be fetched does not block the request list', async () => {
+  const load = async (ids) => { if (ids.includes('liked')) throw new Error('offline'); };
+  await rules.prepare(async () => {}, load, [], () => ['liked']);
+});
+
+test('products needed for the request still report a failed fetch', async () => {
+  const load = async (ids) => { if (ids.includes('added')) throw new Error('offline'); };
+  await assert.rejects(rules.prepare(async () => {}, load, ['added'], () => []), /offline/);
+});

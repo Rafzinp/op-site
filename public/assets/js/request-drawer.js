@@ -469,7 +469,7 @@
   };
   // Make sure the saved list and these products are known, then run.
   function ready(ids, from, run) {
-    sync().then(function () { return load(ids); }).then(run, function () { problem(from); });
+    window.opRules.prepare(sync, load, ids, readWish).then(run, function () { problem(from); });
   }
   function show(view, from) { if (busy) return open(from); sent = null; errs = null; failure = ''; notAdded = []; view(); open(from); }
 
