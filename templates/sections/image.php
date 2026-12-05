@@ -1,0 +1,1 @@
+<?php /** @var array $d */ if ($d['image'] !== ''): ?><section class="ps ps-s"><figure class="ps-fig"><img src="<?= e($d['image']) ?>" alt="<?= e($d['alt']) ?>" loading="lazy" decoding="async"><?php if ($d['caption'] !== ''): ?><figcaption><?= e($d['caption']) ?></figcaption><?php endif ?></figure></section><?php endif ?>

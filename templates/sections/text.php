@@ -1,0 +1,1 @@
+<?php /** @var array $d */ ?><section class="ps ps-s"><div class="ps-body"><?php if ($d['heading'] !== ''): ?><h2><?= e($d['heading']) ?></h2><?php endif ?><?= \Oslo\Site\Content::html($d['body']) ?></div></section>

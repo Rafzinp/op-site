@@ -60,7 +60,7 @@ final class MenusTest extends TestCase
         $footer = $this->get('/admin/menus', ['menu' => 'footer'])->body;
         $this->assertStringContainsString('<option value="1" selected>Sub-item</option>', $footer);
         // a menu without sub-items does not offer them
-        $this->assertStringNotContainsString('>Sub-item</option>', $page);
+        $this->assertStringNotContainsString('>Sub-item</option>', $this->get('/admin/menus', ['menu' => 'topbar'])->body);
         $this->assertStringContainsString('value="Custom printing"', $this->get('/admin/menus', ['menu' => 'nonsense'])->body);
     }
 
@@ -100,7 +100,7 @@ final class MenusTest extends TestCase
             'quote' => ['main', [['Bad', '/a"onmouseover="x']]],
             'no label' => ['main', [['', '/products.html'], ['Ok', '/x']]],
             'long label' => ['main', [[str_repeat('a', 81), '/x']]],
-            'sub in a flat menu' => ['main', [['A', '/a'], ['B', '/b', 1]]],
+            'sub in a flat menu' => ['bottom', [['A', '/a'], ['B', '/b', 1]]],
             'sub in top bar' => ['topbar', [['A', '/a'], ['B', '/b', 1]]],
             'first is sub' => ['mobile', [['A', '/a', 1]]],
             'no address' => ['main', [['A', '']]],

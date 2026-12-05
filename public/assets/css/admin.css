@@ -124,3 +124,8 @@ td>.pill{margin-left:4px}
 .menu-row input,.menu-row select{min-height:40px}.row-err{grid-column:2/-1;font-size:13px}
 .icon-btn.sm{width:36px;height:36px;border-radius:10px;font-size:16px}
 @media(max-width:860px){.menu-row{grid-template-columns:1fr 1fr}.menu-row .grip{display:none}.menu-row input{grid-column:1/-1}.row-err{grid-column:1/-1}}
+.soc-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.soc-i svg .f{fill:currentColor;stroke:none}
+.sec-card{margin-bottom:12px}.sec-card>summary{cursor:pointer;min-height:32px}
+button[hidden]{display:none}
+.sec-card .tools .checks{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0}
+.soc-actions{flex-wrap:nowrap;margin:0}.soc-actions button{white-space:nowrap}

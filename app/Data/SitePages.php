@@ -118,6 +118,7 @@ final class SitePages
         $page = $this->find($id);
         if ($page && $page['deleted_at'] !== null) {
             Db::run($this->db, 'DELETE FROM seo_meta WHERE path = ?', ["/{$page['slug']}.html"]);
+            (new PageSections($this->db))->delete("/{$page['slug']}.html");
             Db::run($this->db, 'DELETE FROM site_pages WHERE id = ?', [$id]);
         }
     }

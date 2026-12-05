@@ -1,0 +1,5 @@
+<?php /** @var array $d */ $words = preg_split('/\s+/u', trim($d['heading']), -1, PREG_SPLIT_NO_EMPTY); ?>
+<div class="pad"><section class="hero"><?php if ($d['image'] !== ''): ?><img alt="<?= e($d['alt']) ?>" src="<?= e($d['image']) ?>" fetchpriority="high" decoding="async" width="921" height="780"><?php endif ?><div class="chars" aria-hidden="true"><?php foreach ([1, 2, 3] as $n): if ($d["float$n"] !== ''): ?><div class="ch c<?= $n ?>"><img loading="lazy" decoding="async" src="<?= e($d["float$n"]) ?>" alt="" width="200" height="200"></div><?php endif; endforeach ?></div><span class="mono"><?= e($d['eyebrow']) ?></span>
+<h1 aria-label="<?= e($d['heading']) ?>"><?php foreach ($words as $i => $word): ?><?= $i ? ' ' : '' ?><span class="w"><span style="--i:<?= $i ?>"><?= e($word) ?></span></span><?php endforeach ?></h1><p><?= e($d['text']) ?></p>
+<div class="chips"><?php foreach (\Oslo\Site\Sections::lines($d['chips'], 2) as $i => [$label, $url]): ?><a style="--i:<?= $i ?>"<?= menu_attrs($url) ?>><span><?= e($label) ?></span><span>→</span></a><?php endforeach ?></div></section>
+</div>

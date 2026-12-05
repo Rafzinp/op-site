@@ -1,0 +1,2 @@
+<?php /** @var array $d */ ?>
+<section class="pad sec" id="new"><div class="row"><h2 class="l"><?= e($d['heading']) ?></h2><?php if ($d['button'] !== '' && $d['url'] !== ''): ?><a class="btn dark"<?= menu_attrs($d['url']) ?>><?= e($d['button']) ?></a><?php endif ?></div><div class="ng"><?php foreach ((new \Oslo\Data\Products($app->db))->latest(4) as $p) { echo $view->render('partials/product-card', ['p' => $p, 'style' => 'home']); } ?></div></section>

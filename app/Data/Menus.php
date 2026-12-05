@@ -9,9 +9,10 @@ final class Menus
 {
     public const MENUS = [
         'topbar' => ['Top bar links', 'Links in the bar at the very top of the page on a computer. Sub-items are not shown here.', false],
-        'main' => ['Main navigation', 'The links next to the logo on a computer. Sub-items are not shown here.', false],
+        'main' => ['Main navigation', 'The links next to the logo on a computer. A link with sub-items gets a dropdown.', true],
         'mobile' => ['Mobile menu', 'The menu that opens on a phone. A link with sub-items becomes a group that opens and closes.', true],
         'footer' => ['Footer links', 'Each top-level item is a column heading; its sub-items are the links under it.', true],
+        'bottom' => ['Bottom links', 'The small links in the last line of the footer. Sub-items are not shown here.', false],
     ];
     public const MAX_ITEMS = 60;
     /** The links the website came with: label, address and sub-items. */
@@ -20,6 +21,7 @@ final class Menus
         'main' => [['Shop', '/products.html', []], ['Industries', '/industries.html', []], ['Custom printing', '/request-for-quote.html', []], ['Company', '/about.html', []], ['Resources', '/blog.html', []], ['Contact us', '/contact.html', []]],
         'mobile' => [['Shop', '/products.html', []], ['Industries', '', [['All industries', '/industries.html'], ['Cafés & Coffee', '/industries/cafes.html'], ['Takeaway & Restaurants', '/industries/restaurants.html'], ['Hotels & Caterers', '/industries/hotels.html']]], ['Custom printing', '/request-for-quote.html', []], ['Company', '/about.html', []], ['Resources', '/blog.html', []], ['Contact us', '/contact.html', []]],
         'footer' => [['Shop', '', [['Eco bagasse', '/products.html'], ['Kraft products', '/products.html'], ['Paper cups', '/products.html'], ['Microwavable', '/products.html'], ['Plastic & clear cups', '/products.html'], ['Aluminium', '/products.html']]], ['Industries', '', [['Cafés & Coffee', '/industries/cafes.html'], ['Takeaway & Restaurants', '/industries/restaurants.html'], ['Hotels', '/industries/hotels.html'], ['All industries', '/industries.html']]], ['Company', '', [['About us', '/about.html'], ['Blog', '/blog.html'], ['Reviews', '/reviews.html'], ['Certifications', '/faqs.html'], ['Contact us', '/contact.html']]], ['Help', '', [['Delivery areas', '/shipping-policy.html'], ['How quotes work', '/request-for-quote.html'], ['Payment & LPO', '/faqs.html'], ['Returns', '/refund-policy.html'], ['Contact us', '/contact.html']]]],
+        'bottom' => [['Terms & Conditions', '/terms.html', []], ['Shipping', '/shipping-policy.html', []], ['Refunds', '/refund-policy.html', []], ['Privacy Policy', '/privacy-policy.html', []]],
     ];
 
     public function __construct(private PDO $db) {}

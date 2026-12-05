@@ -13,11 +13,28 @@ final class Site
         $s = (new Settings($app->db))->all();
         $app->view->share('s', $s);
         $app->view->share('menus', (new \Oslo\Data\Menus($app->db))->all());
+        $app->view->share('socials', (new \Oslo\Data\SocialLinks($app->db))->enabled());
         $meta = Seo::apply($app, $meta + ['search' => true, 'home' => false], $s);
         if (isset($meta['path']) && isset(Seo::pages()[$meta['path']])) {
-            $text = (new \Oslo\Data\PageContent($app->db))->get($meta['path']);
+            $text = $app->preview['text'] ?? (new \Oslo\Data\PageContent($app->db))->get($meta['path']);
             $meta['intro_html'] = Content::html($text['intro']);
             $meta['extra_html'] = Content::html($text['extra']);
+        }
+        if (isset($meta['path'])) {
+            $sections = $app->preview['sections'] ?? (new \Oslo\Data\PageSections($app->db))->all($meta['path']);
+            $builtIn = isset(Seo::pages()[$meta['path']]);
+            if ($meta['path'] === '/index.html') {
+                // the home page places all its blocks and sections itself
+                $data['blocks'] = $sections ?: Sections::homeDefaults();
+                $sections = [];
+                $meta['has_sections'] = true;
+            }
+            $meta['top_html'] = $builtIn ? Sections::html($app->view, $sections, 'top') : '';
+            $meta['bottom_html'] = Sections::html($app->view, $sections, $builtIn ? 'bottom' : null);
+        }
+        if ($app->preview !== null) {
+            $meta = ['preview' => true, 'robots' => 'noindex,nofollow', 'ga4' => '', 'gtm' => '', 'clarity' => '', 'pixel' => ''] + array_diff_key($meta, array_flip(['robots', 'ga4', 'gtm', 'clarity', 'pixel']));
+            $s['scripts.head'] = $s['scripts.body_open'] = $s['scripts.body_close'] = '';
         }
         $features = array_filter(['ga4' => !empty($meta['ga4']), 'gtm' => !empty($meta['gtm']), 'clarity' => !empty($meta['clarity']), 'pixel' => !empty($meta['pixel'])]);
         $integrations = array_filter(['gtm' => $meta['gtm'] ?? '', 'clarity' => $meta['clarity'] ?? '', 'pixel' => $meta['pixel'] ?? '']);
@@ -37,6 +54,9 @@ final class Site
         }
         $meta['integrations'] = $integrations;
         $response = Response::html($app->view->page($template, $data, $meta + $custom), $status);
+        if ($app->preview !== null) {
+            $response->headers['Cache-Control'] = 'no-store';
+        }
         if ($features) {
             $response->headers['Content-Security-Policy'] = App::csp($features);
         }

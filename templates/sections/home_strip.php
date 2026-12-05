@@ -1,0 +1,2 @@
+<?php /** @var array $d */ $words = array_column(\Oslo\Site\Sections::lines($d['words'], 1), 0); ?>
+<div class="mq" aria-hidden="true"><div class="mq-t"><?= str_repeat('<span>' . implode('', array_map(static fn (string $w): string => e($w) . '<i></i>', $words)) . '</span>', 4) ?></div></div><div class="mqc pad"><button type="button" class="mqb" aria-pressed="false" aria-label="Pause scrolling highlights"><span class="pa" aria-hidden="true">Pause</span><span class="pl" aria-hidden="true">Play</span></button></div>

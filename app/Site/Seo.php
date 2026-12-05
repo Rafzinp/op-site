@@ -166,7 +166,7 @@ final class Seo
                 if (($s['schema.founded'] ?? '') !== '') {
                     $org['foundingDate'] = $s['schema.founded'];
                 }
-                $links = array_values(array_unique(array_filter(array_map('trim', array_merge([$s['social.instagram'] ?? '', $s['social.linkedin'] ?? '', $s['social.facebook'] ?? ''], explode("\n", $s['schema.profiles'] ?? ''))))));
+                $links = array_values(array_unique(array_filter(array_map('trim', array_merge(array_column((new \Oslo\Data\SocialLinks($app->db))->enabled(), 'url'), explode("\n", $s['schema.profiles'] ?? ''))))));
                 if ($links) {
                     $org['sameAs'] = $links;
                 }

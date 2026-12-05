@@ -90,6 +90,13 @@ final class Media
         foreach (Db::run($this->db, 'SELECT name FROM categories WHERE image_path = ?', [$path])->fetchAll(PDO::FETCH_COLUMN) as $n) {
             $names[] = "category $n";
         }
+        $like = '%' . addcslashes($path, '\\%_') . '%';
+        foreach (Db::run($this->db, 'SELECT DISTINCT path FROM page_sections WHERE data LIKE ?', [$like])->fetchAll(PDO::FETCH_COLUMN) as $n) {
+            $names[] = "a section on $n";
+        }
+        foreach (Db::run($this->db, 'SELECT label FROM social_links WHERE icon_path = ?', [$path])->fetchAll(PDO::FETCH_COLUMN) as $n) {
+            $names[] = "social link $n";
+        }
         return $names;
     }
 

@@ -1,0 +1,3 @@
+<?php /** @var array $d */ ?>
+<?php $icons = ['M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8zM17 10h2a2 2 0 0 1 0 4h-2', 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9', 'M5 21V4h9v17M14 9h5v12M9 8h1M9 12h1M9 16h1M3 21h18']; ?>
+<section class="pad sec"><span class="mono"><?= e($d['eyebrow']) ?></span><h2 class="l" style="margin-top:12px"><?= e($d['heading']) ?></h2><div class="wg"><?php foreach (\Oslo\Site\Sections::lines($d['cards'], 3) as $i => [$title, $text, $url]): ?><a<?= menu_attrs($url) ?> class="wc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#254a8c" stroke-width="1.8"><path d="<?= $icons[$i % 3] ?>"/></svg></span><h3><?= e($title) ?></h3><p><?= e($text) ?></p></a><?php endforeach ?></div></section>

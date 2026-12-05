@@ -21,6 +21,8 @@ final class App
     /** Replaced in tests to move time forward. */
     public ?\Closure $clock = null;
     public View $view;
+    /** Unsaved changes being previewed: path, and sections or text. @var ?array<string,mixed> */
+    public ?array $preview = null;
     /** The address being served, without a trailing slash. Used by the admin menu to mark the current page. */
     public string $path = '/';
     /** Replaced in tests so no call leaves the machine. */

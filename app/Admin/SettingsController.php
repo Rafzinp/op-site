@@ -47,14 +47,13 @@ final class SettingsController
             'hours.days_2' => ['Second row: days', 'hours', ['hint' => 'For example Friday and Saturday.']],
             'hours.time_2' => ['Second row: hours', 'hours', ['hint' => 'For example Closed.']],
         ], 'Shown in the footer of the website. Leave a row empty to hide it.', 'Business hours'],
-        'social' => ['Settings', [
-            'social.instagram' => ['Instagram address', 'https'],
-            'social.linkedin' => ['LinkedIn address', 'https'],
-            'social.facebook' => ['Facebook address', 'https'],
-        ], 'Shown in the footer and sent to search engines as your official profiles. Use full https:// addresses.', 'Social'],
         'footer' => ['Settings', [
             'footer.tagline' => ['Footer headline', 'text'],
             'footer.copyright' => ['Copyright text (after the year)', 'text'],
+            'footer.button1_text' => ['First button: label', 'optional', ['hint' => 'Leave empty to hide the button.']],
+            'footer.button1_url' => ['First button: address', 'optionallink', ['hint' => 'Leave empty for the quote form.']],
+            'footer.button2_text' => ['Second button: label', 'optional', ['hint' => 'Leave empty to hide the button.']],
+            'footer.button2_url' => ['Second button: address', 'optionallink', ['hint' => 'Leave empty to open WhatsApp.']],
         ], null, 'Footer'],
         'reading' => ['Settings', [
             'reading.products_per_page' => ['Products shown before "Load more"', 'int:4:48', ['hint' => 'A number from 4 to 48.']],
@@ -131,7 +130,7 @@ final class SettingsController
         if (mb_strlen($value) > $max) {
             return 'Use ' . number_format($max) . ' characters or fewer.';
         }
-        $optional = ['optional', 'optionalemail', 'ga4', 'gsc', 'gtm', 'bing', 'clarity', 'pixel', 'hours', 'https', 'origin', 'robots', 'code', 'host', 'secret', 'toggle'];
+        $optional = ['optional', 'optionalemail', 'ga4', 'gsc', 'gtm', 'bing', 'clarity', 'pixel', 'hours', 'https', 'origin', 'robots', 'code', 'host', 'secret', 'toggle', 'optionallink'];
         if ($value === '') {
             return in_array($rule, $optional, true) ? null : 'This is required.';
         }
@@ -143,7 +142,7 @@ final class SettingsController
             'email', 'optionalemail' => filter_var($value, FILTER_VALIDATE_EMAIL) ? null : 'Enter a valid email address.',
             'digits' => preg_match('/^\d{8,15}$/', $value) ? null : 'Use 8 to 15 digits, no spaces or +.',
             // a page on this site, or a full https address
-            'link' => preg_match('#^(/(?![/\\\\])[^\s\\\\]*|https://[^\s\\\\]+)$#', $value) ? null : 'Use a page such as /products.html, or a full https:// address.',
+            'link', 'optionallink' => preg_match('#^(/(?![/\\\\])[^\s\\\\]*|https://[^\s\\\\]+)$#', $value) ? null : 'Use a page such as /products.html, or a full https:// address.',
             'https' => preg_match('#^https://[^\s\\\\<>"\']+$#', $value) ? null : 'Use a full https:// address.',
             'origin' => preg_match('#^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{2,5})?$#i', $value) ? null : 'Use the address without a path, for example https://www.example.com.',
             'ga4' => preg_match('/^G-[A-Z0-9]{4,14}$/', $value) ? null : 'Use the ID that starts with G-, for example G-ABC123XYZ.',

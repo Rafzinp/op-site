@@ -1,0 +1,1 @@
+<?php /** @var array $links */ ?><span class="soc"><?php foreach ($links as $l): ?><a href="<?= e($l['url']) ?>" rel="noopener" target="_blank" aria-label="<?= e($l['label']) ?>" title="<?= e($l['label']) ?>"><?= trim($view->render('partials/social-icon', ['l' => $l])) ?></a><?php endforeach ?></span>
